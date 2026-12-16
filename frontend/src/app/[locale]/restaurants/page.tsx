@@ -1,11 +1,14 @@
+import { Suspense } from 'react';
 import { Header } from '@/components/Header';
-import { PlaceholderScreen } from '@/screens/placeholder/PlaceholderScreen';
+import { RestaurantsScreen } from '@/screens/restaurants/RestaurantsScreen';
 
 export default function Page() {
   return (
     <>
       <Header />
-      <PlaceholderScreen titleKey="restaurants" stage={2} />
+      <Suspense>
+        <RestaurantsScreen />
+      </Suspense>
     </>
   );
 }

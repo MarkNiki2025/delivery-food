@@ -1,5 +1,6 @@
 import { ScooterIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { DeliveryAddressLabel } from '@/features/delivery-address/components/DeliveryAddressLabel';
 import { Link } from '@/i18n/navigation';
 import { LocaleSwitcher } from './LocaleSwitcher';
 import { ThemeToggle } from './ThemeToggle';
@@ -18,6 +19,7 @@ export function Header() {
           <ScooterIcon className="size-6" aria-hidden />
           {t('appName')}
         </Link>
+        <DeliveryAddressLabel />
         <div className="ml-auto flex items-center gap-2">
           <LocaleSwitcher />
           <ThemeToggle />
