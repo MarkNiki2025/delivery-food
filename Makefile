@@ -13,7 +13,7 @@ logs:
 	$(COMPOSE) logs -f
 
 seed:
-	@echo "seed: coming in task 3"
+	$(COMPOSE) exec backend npx prisma db seed
 
 test: backend/node_modules
 	$(COMPOSE_TEST) up -d --wait
