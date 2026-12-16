@@ -37,7 +37,11 @@ class EnvironmentVariables {
 
   @IsInt()
   @Min(1)
-  THROTTLE_LIMIT: number = 10;
+  THROTTLE_LIMIT: number = 120;
+
+  @IsInt()
+  @Min(1)
+  AUTH_THROTTLE_LIMIT: number = 10;
 
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL: string = 'info';

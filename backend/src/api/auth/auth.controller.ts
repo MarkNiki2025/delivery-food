@@ -1,9 +1,9 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
+import { Public } from '@/common/decorators/public.decorator.js';
+import { StrictThrottle } from '@/common/decorators/strict-throttle.decorator.js';
 import { AuthService } from './auth.service.js';
 import type { AuthResponse, AuthUser, PublicUser, Session } from './auth.types.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -11,7 +11,7 @@ import { RegisterDto } from './dto/register.dto.js';
 import { REFRESH_COOKIE, TokensService } from './tokens.service.js';
 
 @ApiTags('auth')
-@UseGuards(ThrottlerGuard)
+@StrictThrottle()
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -19,17 +19,20 @@ export class AuthController {
     private readonly tokens: TokensService,
   ) {}
 
+  @Public()
   @Post('register')
   async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) res: Response): Promise<AuthResponse> {
     return this.respond(res, await this.auth.register(dto));
   }
 
+  @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response): Promise<AuthResponse> {
     return this.respond(res, await this.auth.login(dto));
   }
 
+  @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<AuthResponse> {
@@ -38,7 +41,6 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @UseGuards(AuthGuard('jwt'))
   @ApiBearerAuth()
   async logout(
     @CurrentUser() user: AuthUser,
@@ -50,7 +52,6 @@ export class AuthController {
   }
 
   @Get('me')
-  @UseGuards(AuthGuard('jwt'))
   @ApiBearerAuth()
   me(@CurrentUser() user: AuthUser): Promise<PublicUser> {
     return this.auth.me(user.id);

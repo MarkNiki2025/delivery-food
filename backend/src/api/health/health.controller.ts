@@ -1,8 +1,10 @@
 import { Controller, Get } from '@nestjs/common';
 import { HealthCheck, HealthCheckService, HealthIndicatorService } from '@nestjs/terminus';
+import { Public } from '@/common/decorators/public.decorator.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { RedisService } from '@/infra/redis/redis.service.js';
 
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(
