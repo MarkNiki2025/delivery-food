@@ -1,4 +1,4 @@
-import { closesAtLocal, isOpenAt, localWeekMinute } from './opening-hours.js';
+import { closesAtLocal, hasOverlappingHours, isOpenAt, localWeekMinute } from './opening-hours.js';
 
 const daily = (opensAtMin: number, closesAtMin: number) =>
   [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, opensAtMin, closesAtMin }));
@@ -63,5 +63,48 @@ describe('closesAtLocal', () => {
 
   it('returns null when closed', () => {
     expect(closesAtLocal(daily(600, 1320), 'Europe/Kyiv', new Date('2026-12-15T21:00:00Z'))).toBeNull();
+  });
+});
+
+describe('hasOverlappingHours', () => {
+  it('accepts a regular week and two separate intervals in one day', () => {
+    expect(hasOverlappingHours(daily(600, 1320))).toBe(false);
+    expect(
+      hasOverlappingHours([
+        { weekday: 1, opensAtMin: 480, closesAtMin: 720 },
+        { weekday: 1, opensAtMin: 720, closesAtMin: 1320 },
+      ]),
+    ).toBe(false);
+  });
+
+  it('rejects intervals that overlap within one day', () => {
+    expect(
+      hasOverlappingHours([
+        { weekday: 3, opensAtMin: 600, closesAtMin: 900 },
+        { weekday: 3, opensAtMin: 840, closesAtMin: 1200 },
+      ]),
+    ).toBe(true);
+  });
+
+  it('rejects an after-midnight interval that runs into the next day', () => {
+    expect(
+      hasOverlappingHours([
+        { weekday: 1, opensAtMin: 660, closesAtMin: 1560 },
+        { weekday: 2, opensAtMin: 60, closesAtMin: 600 },
+      ]),
+    ).toBe(true);
+  });
+
+  it('rejects a Sunday night interval that runs into Monday morning', () => {
+    expect(
+      hasOverlappingHours([
+        { weekday: 7, opensAtMin: 1200, closesAtMin: 1560 },
+        { weekday: 1, opensAtMin: 0, closesAtMin: 60 },
+      ]),
+    ).toBe(true);
+  });
+
+  it('allows an after-midnight interval followed by a later opening', () => {
+    expect(hasOverlappingHours(daily(660, 1560))).toBe(false);
   });
 });

@@ -36,3 +36,25 @@ export function closesAtLocal(hours: HoursRow[], timezone: string, at: Date): st
   const mm = String(minuteOfDay % 60).padStart(2, '0');
   return `${hh}:${mm}`;
 }
+
+const MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY;
+
+export function hasOverlappingHours(hours: HoursRow[]): boolean {
+  const intervals: [number, number][] = [];
+  for (const row of hours) {
+    const start = (row.weekday - 1) * MINUTES_PER_DAY + row.opensAtMin;
+    const end = (row.weekday - 1) * MINUTES_PER_DAY + row.closesAtMin;
+    if (end > MINUTES_PER_WEEK) {
+      intervals.push([start, MINUTES_PER_WEEK], [0, end - MINUTES_PER_WEEK]);
+    } else {
+      intervals.push([start, end]);
+    }
+  }
+  intervals.sort((a, b) => a[0] - b[0]);
+  let reachedUntil = 0;
+  for (const [start, end] of intervals) {
+    if (start < reachedUntil) return true;
+    reachedUntil = Math.max(reachedUntil, end);
+  }
+  return false;
+}
