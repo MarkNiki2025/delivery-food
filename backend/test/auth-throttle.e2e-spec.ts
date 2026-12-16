@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { RedisService } from '@/infra/redis/redis.service.js';
 
-process.env.THROTTLE_LIMIT = '10';
+process.env.AUTH_THROTTLE_LIMIT = '10';
 const { createTestApp } = await import('./utils/create-test-app.js');
 
 describe('auth rate limit', () => {

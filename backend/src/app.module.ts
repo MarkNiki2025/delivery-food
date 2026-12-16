@@ -1,10 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD, Reflector } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from '@/api/auth/auth.module.js';
 import { HealthModule } from '@/api/health/health.module.js';
+import { UsersModule } from '@/api/users/users.module.js';
+import { STRICT_THROTTLE_KEY } from '@/common/decorators/strict-throttle.decorator.js';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { validateEnv } from '@/config/env.validation.js';
 import { PrismaModule } from '@/infra/prisma/prisma.module.js';
 import { RedisThrottlerStorage } from '@/infra/redis/redis-throttler.storage.js';
@@ -12,6 +17,7 @@ import { RedisModule } from '@/infra/redis/redis.module.js';
 import { RedisService } from '@/infra/redis/redis.service.js';
 
 const REQUEST_ID_PATTERN = /^[\w-]{1,128}$/;
+const reflector = new Reflector();
 
 @Module({
   imports: [
@@ -42,12 +48,27 @@ const REQUEST_ID_PATTERN = /^[\w-]{1,128}$/;
     ThrottlerModule.forRootAsync({
       inject: [ConfigService, RedisService],
       useFactory: (config: ConfigService, redis: RedisService) => ({
-        throttlers: [{ ttl: 60_000, limit: config.getOrThrow<number>('THROTTLE_LIMIT') }],
+        throttlers: [
+          { name: 'default', ttl: 60_000, limit: config.getOrThrow<number>('THROTTLE_LIMIT') },
+          {
+            name: 'strict',
+            ttl: 60_000,
+            limit: config.getOrThrow<number>('AUTH_THROTTLE_LIMIT'),
+            skipIf: (context) =>
+              !reflector.getAllAndOverride<boolean>(STRICT_THROTTLE_KEY, [context.getHandler(), context.getClass()]),
+          },
+        ],
         storage: new RedisThrottlerStorage(redis),
       }),
     }),
     HealthModule,
     AuthModule,
+    UsersModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })
 export class AppModule {}
