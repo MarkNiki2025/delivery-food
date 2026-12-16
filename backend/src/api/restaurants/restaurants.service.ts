@@ -16,6 +16,7 @@ type CardRow = {
   id: string;
   slug: string;
   name: string;
+  imageUrl: string | null;
   cuisine: Cuisine;
   ratingAvg: number;
   ratingCount: number;
@@ -72,7 +73,7 @@ export class RestaurantsService {
 
     const rows = await this.prisma.$queryRaw<CardRow[]>`
       SELECT * FROM (
-        SELECT r.id, r.slug, r.name, r.cuisine, r."ratingAvg", r."ratingCount", r.timezone, r."isAcceptingOrders",
+        SELECT r.id, r.slug, r.name, r."imageUrl", r.cuisine, r."ratingAvg", r."ratingCount", r.timezone, r."isAcceptingOrders",
                r."avgPrepMinutes", r."deliveryBaseFee", r."deliveryPerKmFee", ${distance} AS "distanceM"
         FROM "Restaurant" r
         ${where(filters)}
@@ -219,6 +220,7 @@ function toCard(row: CardRow, hours: HoursRow[], now: Date): RestaurantCard {
     id: row.id,
     slug: row.slug,
     name: row.name,
+    imageUrl: row.imageUrl,
     cuisine: row.cuisine,
     ratingAvg: row.ratingAvg,
     ratingCount: row.ratingCount,
