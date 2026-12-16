@@ -56,6 +56,20 @@ describe('GeoService', () => {
     });
   });
 
+  it('drops results that repeat the same label and point', async () => {
+    const park = {
+      geometry: { type: 'Point', coordinates: [30.5470072, 50.4471519] },
+      properties: { name: 'Хрещатий парк', city: 'Київ' },
+    };
+    fetchMock.mockResolvedValue(jsonResponse({ features: [park, park, KHRESHCHATYK_22.features[0]] }));
+    expect(await geo.search({ q: 'Хрещатий парк' })).toEqual({
+      items: [
+        { label: 'Хрещатий парк, Київ', lat: 50.4471519, lng: 30.5470072 },
+        { label: 'вулиця Хрещатик 22, Київ', lat: 50.4498465, lng: 30.5230925 },
+      ],
+    });
+  });
+
   it('asks Photon for five results inside Ukraine near the given point', async () => {
     fetchMock.mockResolvedValue(jsonResponse(KHRESHCHATYK_22));
     await geo.search({ q: 'Хрещатик 22', lat: 50.45, lng: 30.52 });
