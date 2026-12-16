@@ -35,6 +35,10 @@ class EnvironmentVariables {
   @IsNotEmpty()
   SEED_PASSWORD: string;
 
+  @IsInt()
+  @Min(1)
+  THROTTLE_LIMIT: number = 10;
+
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL: string = 'info';
 }
