@@ -7,8 +7,17 @@
   "summaryTitle": "Підсумок",
   "dishes": "Страви",
   "delivery": "Доставка",
-  "calculatedLater": "розрахуємо далі",
   "placeOrder": "Оформити замовлення",
   "emptyCart": "Кошик порожній — нічого оформлювати",
-  "toRestaurants": "До закладів"
+  "toRestaurants": "До закладів",
+  "apartmentTooLong": "Не більше 20 символів",
+  "commentTooLong": "Не більше 300 символів",
+  "deliveryWithDistance": "Доставка ({distance})",
+  "discount": "Знижка",
+  "total": "До сплати",
+  "eta": "Привеземо приблизно за {minutes} хв",
+  "quoteError": "Не вдалося розрахувати замовлення",
+  "retry": "Спробувати ще",
+  "placing": "Оформлюємо…",
+  "redirecting": "Замовлення створено, переходимо…"
 }

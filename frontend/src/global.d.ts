@@ -4,6 +4,7 @@ import type catalog from './i18n/messages/uk/catalog.json';
 import type checkout from './i18n/messages/uk/checkout.json';
 import type common from './i18n/messages/uk/common.json';
 import type errors from './i18n/messages/uk/errors.json';
+import type order from './i18n/messages/uk/order.json';
 import type restaurant from './i18n/messages/uk/restaurant.json';
 import type { routing } from './i18n/routing';
 
@@ -18,6 +19,7 @@ declare module 'next-intl' {
       restaurant: typeof restaurant;
       cart: typeof cart;
       checkout: typeof checkout;
+      order: typeof order;
     };
   }
 }

@@ -7,8 +7,17 @@
   "summaryTitle": "Summary",
   "dishes": "Dishes",
   "delivery": "Delivery",
-  "calculatedLater": "calculated next",
   "placeOrder": "Place order",
   "emptyCart": "Your cart is empty — nothing to check out",
-  "toRestaurants": "To restaurants"
+  "toRestaurants": "To restaurants",
+  "apartmentTooLong": "20 characters at most",
+  "commentTooLong": "300 characters at most",
+  "deliveryWithDistance": "Delivery ({distance})",
+  "discount": "Discount",
+  "total": "Total",
+  "eta": "Arrives in about {minutes} min",
+  "quoteError": "Could not calculate the order",
+  "retry": "Try again",
+  "placing": "Placing…",
+  "redirecting": "Order placed, redirecting…"
 }

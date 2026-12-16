@@ -2,11 +2,18 @@
 
 import { MapPinIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDeliveryAddressStore } from '@/features/delivery-address/model/delivery-address.store';
+import type { CheckoutFormValues } from '../checkout.types';
 
-export function AddressSection() {
+type AddressSectionProps = {
+  register: UseFormRegister<CheckoutFormValues>;
+  errors: FieldErrors<CheckoutFormValues>;
+};
+
+export function AddressSection({ register, errors }: AddressSectionProps) {
   const t = useTranslations('checkout');
   const label = useDeliveryAddressStore((state) => state.address.label);
 
@@ -22,11 +29,33 @@ export function AddressSection() {
       <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
         <div className="flex flex-col gap-2">
           <Label htmlFor="apartment">{t('apartment')}</Label>
-          <Input id="apartment" maxLength={20} autoComplete="address-line2" />
+          <Input
+            id="apartment"
+            autoComplete="address-line2"
+            aria-invalid={errors.apartment ? true : undefined}
+            aria-describedby={errors.apartment ? 'apartment-error' : undefined}
+            {...register('apartment')}
+          />
+          {errors.apartment && (
+            <p id="apartment-error" className="text-sm text-destructive">
+              {errors.apartment.message}
+            </p>
+          )}
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="comment">{t('comment')}</Label>
-          <Input id="comment" maxLength={300} placeholder={t('commentPlaceholder')} />
+          <Input
+            id="comment"
+            placeholder={t('commentPlaceholder')}
+            aria-invalid={errors.comment ? true : undefined}
+            aria-describedby={errors.comment ? 'comment-error' : undefined}
+            {...register('comment')}
+          />
+          {errors.comment && (
+            <p id="comment-error" className="text-sm text-destructive">
+              {errors.comment.message}
+            </p>
+          )}
         </div>
       </div>
     </section>
