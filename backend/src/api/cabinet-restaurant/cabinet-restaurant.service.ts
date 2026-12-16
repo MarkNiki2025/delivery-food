@@ -8,7 +8,7 @@ import { ReplaceHoursDto } from './dto/replace-hours.dto.js';
 import { UpdateRestaurantDto } from './dto/update-restaurant.dto.js';
 
 @Injectable()
-export class RestaurantCabinetService {
+export class CabinetRestaurantService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly restaurants: RestaurantsService,

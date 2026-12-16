@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { AppException } from '@/common/errors/app.exception.js';
-import type { CartLineInput, PricedLine, PricedOption } from './orders.types.js';
+import type { CartLineInput, PricedLine, PricedOption } from './pricing.types.js';
 
 export type MenuItemForPricing = {
   id: string;

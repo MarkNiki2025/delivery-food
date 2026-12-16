@@ -9,14 +9,14 @@ import { CategoryDto } from './dto/category.dto.js';
 import { CreateMenuItemDto, UpdateMenuItemDto } from './dto/menu-item.dto.js';
 import { ReplaceOptionGroupsDto } from './dto/option-groups.dto.js';
 import { ReorderDto } from './dto/reorder.dto.js';
-import { MenuService } from './menu.service.js';
+import { CabinetMenuService } from './cabinet-menu.service.js';
 
-@ApiTags('restaurant-cabinet')
+@ApiTags('cabinet-menu')
 @ApiBearerAuth()
 @Roles('RESTAURANT')
 @Controller('cabinet/menu')
-export class MenuController {
-  constructor(private readonly menu: MenuService) {}
+export class CabinetMenuController {
+  constructor(private readonly menu: CabinetMenuService) {}
 
   @Post('categories')
   createCategory(@CurrentUser() user: AuthUser, @Body() dto: CategoryDto) {

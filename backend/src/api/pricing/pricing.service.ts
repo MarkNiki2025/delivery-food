@@ -5,8 +5,7 @@ import { AppException } from '@/common/errors/app.exception.js';
 import { deliveryFee, travelMinutes } from '@/common/utils/delivery.js';
 import type { Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
-import { QuoteDto } from './dto/quote.dto.js';
-import type { Quote, QuotePromo } from './orders.types.js';
+import type { Quote, QuoteInput, QuotePromo } from './pricing.types.js';
 import { type MenuItemForPricing, priceLines } from './pricing.js';
 
 type Db = PrismaService | Prisma.TransactionClient;
@@ -15,7 +14,7 @@ type Db = PrismaService | Prisma.TransactionClient;
 export class PricingService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async quote(userId: string, dto: QuoteDto, db: Db = this.prisma): Promise<Quote> {
+  async quote(userId: string, dto: QuoteInput, db: Db = this.prisma): Promise<Quote> {
     const restaurant = await db.restaurant.findUnique({
       where: { id: dto.restaurantId },
       include: { openingHours: true },

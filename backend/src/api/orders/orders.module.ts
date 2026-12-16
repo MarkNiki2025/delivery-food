@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
+import { PricingModule } from '@/api/pricing/pricing.module.js';
 import { PromoCodesModule } from '@/api/promo-codes/promo-codes.module.js';
 import { OrdersController } from './orders.controller.js';
 import { OrdersService } from './orders.service.js';
-import { PricingService } from './pricing.service.js';
 
 @Module({
-  imports: [PromoCodesModule],
+  imports: [PricingModule, PromoCodesModule],
   controllers: [OrdersController],
-  providers: [PricingService, OrdersService],
+  providers: [OrdersService],
 })
 export class OrdersModule {}

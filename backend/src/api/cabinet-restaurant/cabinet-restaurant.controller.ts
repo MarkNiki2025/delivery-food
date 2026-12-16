@@ -7,14 +7,14 @@ import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { ReplaceHoursDto } from './dto/replace-hours.dto.js';
 import { UpdateRestaurantDto } from './dto/update-restaurant.dto.js';
-import { RestaurantCabinetService } from './restaurant-cabinet.service.js';
+import { CabinetRestaurantService } from './cabinet-restaurant.service.js';
 
-@ApiTags('restaurant-cabinet')
+@ApiTags('cabinet-restaurant')
 @ApiBearerAuth()
 @Roles('RESTAURANT')
 @Controller('cabinet')
-export class RestaurantCabinetController {
-  constructor(private readonly cabinet: RestaurantCabinetService) {}
+export class CabinetRestaurantController {
+  constructor(private readonly cabinet: CabinetRestaurantService) {}
 
   @Get('restaurant')
   details(@CurrentUser() user: AuthUser): Promise<RestaurantDetails> {
