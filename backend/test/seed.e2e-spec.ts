@@ -40,4 +40,59 @@ describe('seed', () => {
     expect(olena.passwordHash).not.toBe(process.env.SEED_PASSWORD);
     expect(await verify(olena.passwordHash, process.env.SEED_PASSWORD!)).toBe(true);
   });
+
+  it('creates eight restaurants with hours for every weekday', async () => {
+    await seed(ctx.prisma);
+    const restaurants = await ctx.prisma.restaurant.findMany({ include: { openingHours: true } });
+    expect(restaurants).toHaveLength(8);
+    for (const restaurant of restaurants) {
+      expect(new Set(restaurant.openingHours.map((row) => row.weekday))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7]));
+    }
+  });
+
+  it('gives margherita a required size group and optional toppings', async () => {
+    await seed(ctx.prisma);
+    const margherita = await ctx.prisma.menuItem.findFirstOrThrow({
+      where: { name: 'Маргарита', restaurant: { slug: 'napoli-pizza' } },
+      include: { optionGroups: { include: { options: true }, orderBy: { sortOrder: 'asc' } } },
+    });
+    expect(margherita.price).toBe(18900);
+    expect(margherita.optionGroups.map((group) => [group.isRequired, group.minSelect, group.maxSelect])).toEqual([
+      [true, 1, 1],
+      [false, 0, 3],
+    ]);
+    const truffle = await ctx.prisma.menuItem.findFirstOrThrow({ where: { name: 'Трюфельна' } });
+    expect(truffle.isAvailable).toBe(false);
+  });
+
+  it('does not duplicate menus or hours when run twice', async () => {
+    await seed(ctx.prisma);
+    const counts = async () => [
+      await ctx.prisma.restaurant.count(),
+      await ctx.prisma.openingHours.count(),
+      await ctx.prisma.menuCategory.count(),
+      await ctx.prisma.menuItem.count(),
+      await ctx.prisma.option.count(),
+    ];
+    const first = await counts();
+    await seed(ctx.prisma);
+    expect(await counts()).toEqual(first);
+  });
+
+  it('fills the postgis location from lat and lng', async () => {
+    await seed(ctx.prisma);
+    const [row] = await ctx.prisma.$queryRaw<{ distance: number }[]>`
+      SELECT round(ST_Distance(location, ST_SetSRID(ST_MakePoint(30.5223, 50.4474), 4326)::geography))::int AS distance
+      FROM "Restaurant" WHERE slug = 'napoli-pizza'`;
+    expect(row.distance).toBeGreaterThan(0);
+    expect(row.distance).toBeLessThan(1_000);
+  });
+
+  it('keeps the Obolon restaurant out of reach of Khreshchatyk', async () => {
+    await seed(ctx.prisma);
+    const rows = await ctx.prisma.$queryRaw<{ slug: string }[]>`
+      SELECT slug FROM "Restaurant"
+      WHERE NOT ST_DWithin(location, ST_SetSRID(ST_MakePoint(30.5223, 50.4474), 4326)::geography, "deliveryRadiusM")`;
+    expect(rows.map((row) => row.slug)).toEqual(['taco-loco']);
+  });
 });

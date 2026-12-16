@@ -27,6 +27,7 @@ model User {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   refreshTokens RefreshToken[]
+  restaurant    Restaurant?
 
   @@index([createdAt, id])
 }
@@ -40,4 +41,110 @@ model RefreshToken {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+enum Cuisine {
+  PIZZA
+  SUSHI
+  BURGERS
+  HEALTHY
+  DESSERTS
+  ASIAN
+  ITALIAN
+  MEXICAN
+}
+
+model Restaurant {
+  id                String                                 @id @default(uuid())
+  ownerId           String                                 @unique
+  slug              String                                 @unique
+  name              String
+  description       String?
+  cuisine           Cuisine
+  addressText       String
+  lat               Float
+  lng               Float
+  location          Unsupported("geography(Point, 4326)")? @default(dbgenerated("(st_setsrid(st_makepoint(lng, lat), 4326))::geography"))
+  deliveryRadiusM   Int
+  timezone          String                                 @default("Europe/Kyiv")
+  deliveryBaseFee   Int
+  deliveryPerKmFee  Int
+  avgPrepMinutes    Int
+  ratingAvg         Float                                  @default(0)
+  ratingCount       Int                                    @default(0)
+  isAcceptingOrders Boolean                                @default(true)
+  createdAt         DateTime                               @default(now())
+  updatedAt         DateTime                               @updatedAt
+  owner             User                                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  openingHours      OpeningHours[]
+  categories        MenuCategory[]
+  menuItems         MenuItem[]
+
+  @@index([cuisine])
+  @@index([location], map: "Restaurant_location_gist", type: Gist)
+}
+
+model OpeningHours {
+  id           String     @id @default(uuid())
+  restaurantId String
+  weekday      Int
+  opensAtMin   Int
+  closesAtMin  Int
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, weekday])
+}
+
+model MenuCategory {
+  id           String     @id @default(uuid())
+  restaurantId String
+  name         String
+  sortOrder    Int
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  items        MenuItem[]
+
+  @@index([restaurantId, sortOrder])
+}
+
+model MenuItem {
+  id           String        @id @default(uuid())
+  categoryId   String
+  restaurantId String
+  name         String
+  description  String?
+  price        Int
+  imageUrl     String?
+  isAvailable  Boolean       @default(true)
+  sortOrder    Int
+  category     MenuCategory  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  optionGroups OptionGroup[]
+
+  @@index([categoryId, sortOrder])
+  @@index([restaurantId])
+}
+
+model OptionGroup {
+  id         String   @id @default(uuid())
+  itemId     String
+  name       String
+  isRequired Boolean
+  minSelect  Int
+  maxSelect  Int
+  sortOrder  Int
+  item       MenuItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  options    Option[]
+
+  @@index([itemId, sortOrder])
+}
+
+model Option {
+  id         String      @id @default(uuid())
+  groupId    String
+  name       String
+  priceDelta Int         @default(0)
+  sortOrder  Int
+  group      OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, sortOrder])
 }
