@@ -6,7 +6,7 @@ import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { CategoryDto } from './dto/category.dto.js';
 import { CreateMenuItemDto, UpdateMenuItemDto } from './dto/menu-item.dto.js';
 import { OptionGroupDto, ReplaceOptionGroupsDto } from './dto/option-groups.dto.js';
-import { RestaurantCabinetService } from './restaurant-cabinet.service.js';
+import { CabinetRestaurantService } from '@/api/cabinet-restaurant/cabinet-restaurant.service.js';
 
 type CategoryView = { id: string; name: string; sortOrder: number };
 
@@ -17,10 +17,10 @@ const ITEM_WITH_OPTIONS = {
 type ItemWithOptions = Prisma.MenuItemGetPayload<{ include: typeof ITEM_WITH_OPTIONS }>;
 
 @Injectable()
-export class MenuService {
+export class CabinetMenuService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly cabinet: RestaurantCabinetService,
+    private readonly cabinet: CabinetRestaurantService,
   ) {}
 
   async createCategory(userId: string, dto: CategoryDto): Promise<CategoryView> {

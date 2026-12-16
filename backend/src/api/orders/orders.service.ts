@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/api/auth/auth.types.js';
+import { PricingService } from '@/api/pricing/pricing.service.js';
 import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
 import type { PromoError } from '@/api/promo-codes/promo-rules.js';
 import { AppException } from '@/common/errors/app.exception.js';
@@ -7,7 +8,6 @@ import { Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import type { OrderItemView, OrderView } from './orders.types.js';
-import { PricingService } from './pricing.service.js';
 
 const ORDER_WITH_ITEMS = { items: { orderBy: { sortOrder: 'asc' } } } satisfies Prisma.OrderInclude;
 

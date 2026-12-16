@@ -3,14 +3,15 @@ import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
 import { isUUID } from 'class-validator';
 import type { Response } from 'express';
 import type { AuthUser } from '@/api/auth/auth.types.js';
+import { PricingService } from '@/api/pricing/pricing.service.js';
+import type { Quote } from '@/api/pricing/pricing.types.js';
 import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { QuoteDto } from './dto/quote.dto.js';
 import { OrdersService } from './orders.service.js';
-import type { OrderView, Quote } from './orders.types.js';
-import { PricingService } from './pricing.service.js';
+import type { OrderView } from './orders.types.js';
 
 @ApiTags('orders')
 @ApiBearerAuth()
