@@ -1,0 +1,21 @@
+{
+  "title": "Order #{number}",
+  "status": {
+    "CREATED": "Awaiting payment",
+    "PAID": "Paid",
+    "ACCEPTED": "Accepted",
+    "PREPARING": "Preparing",
+    "READY": "Ready",
+    "PICKED_UP": "On the way",
+    "DELIVERED": "Delivered",
+    "CANCELLED": "Cancelled",
+    "REJECTED": "Rejected"
+  },
+  "mapPlaceholder": "The order map will be here",
+  "items": "Order items",
+  "total": "Total",
+  "apartment": "apt. {value}",
+  "notFound": "Order not found",
+  "loadError": "Could not load the order",
+  "retry": "Try again"
+}

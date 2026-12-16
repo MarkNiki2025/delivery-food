@@ -1,0 +1,23 @@
+{
+  "title": "Оформлення замовлення",
+  "addressTitle": "Адреса доставки",
+  "apartment": "Квартира",
+  "comment": "Коментар кур’єру",
+  "commentPlaceholder": "Код домофона, поверх",
+  "summaryTitle": "Підсумок",
+  "dishes": "Страви",
+  "delivery": "Доставка",
+  "placeOrder": "Оформити замовлення",
+  "emptyCart": "Кошик порожній — нічого оформлювати",
+  "toRestaurants": "До закладів",
+  "apartmentTooLong": "Не більше 20 символів",
+  "commentTooLong": "Не більше 300 символів",
+  "deliveryWithDistance": "Доставка ({distance})",
+  "discount": "Знижка",
+  "total": "До сплати",
+  "eta": "Привеземо приблизно за {minutes} хв",
+  "quoteError": "Не вдалося розрахувати замовлення",
+  "retry": "Спробувати ще",
+  "placing": "Оформлюємо…",
+  "redirecting": "Замовлення створено, переходимо…"
+}

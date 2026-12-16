@@ -7,6 +7,18 @@
   "INVALID_CREDENTIALS": "Wrong email or password",
   "INVALID_REFRESH_TOKEN": "Your session has ended, please log in again",
   "RATE_LIMITED": "Too many attempts, try again in a minute",
+  "RESTAURANT_NOT_ACCEPTING": "The restaurant is not accepting orders right now",
+  "RESTAURANT_CLOSED": "The restaurant is closed right now",
+  "OUT_OF_DELIVERY_ZONE": "The restaurant does not deliver to this address",
+  "ITEM_UNAVAILABLE": "Some dishes are out of stock, remove them from the cart",
+  "INVALID_OPTIONS": "Dish options have changed, add the dish to the cart again",
+  "IDEMPOTENCY_KEY_REQUIRED": "Could not place the order, please try again",
+  "PROMO_NOT_FOUND": "This promo code does not exist",
+  "PROMO_NOT_ACTIVE": "The promo code is inactive or expired",
+  "PROMO_MIN_ORDER": "The order is too small for this promo code",
+  "PROMO_WRONG_RESTAURANT": "The promo code is for another restaurant",
+  "PROMO_ALREADY_USED": "You have already used this promo code",
+  "PROMO_LIMIT_REACHED": "The promo code usage limit has been reached",
   "INTERNAL": "Something went wrong, please try later",
   "NETWORK": "No connection to the server"
 }
