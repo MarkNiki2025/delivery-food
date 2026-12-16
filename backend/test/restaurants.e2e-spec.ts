@@ -159,6 +159,13 @@ describe('restaurants', () => {
     expect(pizzas.find((item) => item.name === 'Маргарита')?.optionGroups).toHaveLength(2);
   });
 
+  it('shows no delivery fee or eta for an address outside the delivery radius', async () => {
+    const res = await http().get('/restaurants/taco-loco').query(KHRESHCHATYK).expect(200);
+    expect(res.body.distanceM).toBeGreaterThan(res.body.deliveryRadiusM);
+    expect(res.body.deliveryFee).toBeNull();
+    expect(res.body.eta).toBeNull();
+  });
+
   it('returns 404 for unknown slug', async () => {
     const res = await http().get('/restaurants/nope').expect(404);
     expect(res.body.code).toBe('NOT_FOUND');

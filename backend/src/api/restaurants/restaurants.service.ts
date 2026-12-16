@@ -25,6 +25,7 @@ type CardRow = {
   avgPrepMinutes: number;
   deliveryBaseFee: number;
   deliveryPerKmFee: number;
+  deliveryRadiusM: number;
   distanceM: number | null;
 };
 
@@ -74,7 +75,8 @@ export class RestaurantsService {
     const rows = await this.prisma.$queryRaw<CardRow[]>`
       SELECT * FROM (
         SELECT r.id, r.slug, r.name, r."imageUrl", r.cuisine, r."ratingAvg", r."ratingCount", r.timezone, r."isAcceptingOrders",
-               r."avgPrepMinutes", r."deliveryBaseFee", r."deliveryPerKmFee", ${distance} AS "distanceM"
+               r."avgPrepMinutes", r."deliveryBaseFee", r."deliveryPerKmFee", r."deliveryRadiusM",
+               ${distance} AS "distanceM"
         FROM "Restaurant" r
         ${where(filters)}
       ) c
@@ -215,7 +217,7 @@ function openNowFilter(now: Date): Prisma.Sql {
 }
 
 function toCard(row: CardRow, hours: HoursRow[], now: Date): RestaurantCard {
-  const hasDistance = row.distanceM !== null;
+  const delivers = row.distanceM !== null && row.distanceM <= row.deliveryRadiusM;
   return {
     id: row.id,
     slug: row.slug,
@@ -227,7 +229,7 @@ function toCard(row: CardRow, hours: HoursRow[], now: Date): RestaurantCard {
     isOpen: isOpenAt(hours, row.timezone, now),
     isAcceptingOrders: row.isAcceptingOrders,
     distanceM: row.distanceM,
-    deliveryFee: hasDistance ? deliveryFee(row.distanceM!, row.deliveryBaseFee, row.deliveryPerKmFee) : null,
-    eta: hasDistance ? etaRange(row.avgPrepMinutes, row.distanceM!) : null,
+    deliveryFee: delivers ? deliveryFee(row.distanceM!, row.deliveryBaseFee, row.deliveryPerKmFee) : null,
+    eta: delivers ? etaRange(row.avgPrepMinutes, row.distanceM!) : null,
   };
 }
