@@ -26,8 +26,8 @@ test: backend/node_modules
 e2e: frontend/node_modules
 	cd frontend && SEED_PASSWORD="$$(grep '^SEED_PASSWORD=' ../backend/.env | cut -d= -f2-)" npx playwright test
 
-stripe-secret:
-	@echo "stripe-secret: coming with payments"
+stripe-secret: backend/.env
+	@$(COMPOSE) run --rm --no-deps stripe-cli 'stripe listen --api-key "$$STRIPE_SECRET_KEY" --print-secret'
 
 docker/.env:
 	cp docker/.env.example docker/.env
