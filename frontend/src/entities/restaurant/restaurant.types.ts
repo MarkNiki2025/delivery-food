@@ -31,3 +31,41 @@ export type RestaurantsParams = {
   sort?: RestaurantsSort;
   limit?: number;
 };
+
+export type GeoPoint = { lat: number; lng: number };
+
+export type MenuOption = { id: string; name: string; priceDelta: number };
+
+export type OptionGroup = {
+  id: string;
+  name: string;
+  isRequired: boolean;
+  minSelect: number;
+  maxSelect: number;
+  options: MenuOption[];
+};
+
+export type MenuItem = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  imageUrl: string | null;
+  isAvailable: boolean;
+  optionGroups: OptionGroup[];
+};
+
+export type MenuCategory = { id: string; name: string; items: MenuItem[] };
+
+export type OpeningHoursRow = { weekday: number; opensAtMin: number; closesAtMin: number };
+
+export type RestaurantDetails = RestaurantCard & {
+  description: string | null;
+  addressText: string;
+  lat: number;
+  lng: number;
+  deliveryRadiusM: number;
+  closesAt: string | null;
+  openingHours: OpeningHoursRow[];
+  categories: MenuCategory[];
+};
