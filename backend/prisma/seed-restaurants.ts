@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { Cuisine, PrismaClient } from '../src/generated/prisma/client.js';
@@ -5,7 +6,7 @@ import { StorageService } from '../src/infra/storage/storage.service.js';
 
 export type SeedOptions = { restaurantImagesDir?: string; menuImagesDir?: string };
 
-const SEED_IMAGES_DIR = path.join(import.meta.dirname, '..', 'seed', 'images');
+const SEED_IMAGES_DIR = process.env.SEED_IMAGES_DIR ?? path.join(import.meta.dirname, '..', 'seed', 'images');
 const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
 const COVER_WIDTH = 1200;
 const DISH_WIDTH = 800;
@@ -470,11 +471,16 @@ async function seedMenuPhotos(prisma: PrismaClient, storage: StorageService, sou
     for (const { file, name } of await imageFiles(path.join(sourceDir, slug))) {
       const item = await prisma.menuItem.findFirst({ where: { name, restaurant: { slug } } });
       if (!item) throw new Error(`Seed photo ${slug}/${name} matches no dish`);
-      const imageUrl = await storage.saveImage(file, 'menu', { width: DISH_WIDTH, name: item.id });
+      const imageUrl = await storage.saveImage(file, 'menu', { width: DISH_WIDTH, name: stableId(`${slug}/${name}`) });
       if (item.imageUrl !== imageUrl) {
         await prisma.menuItem.update({ where: { id: item.id }, data: { imageUrl } });
         await storage.remove(item.imageUrl);
       }
     }
   }
+}
+
+function stableId(key: string): string {
+  const hex = createHash('sha256').update(key).digest('hex');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join('-');
 }

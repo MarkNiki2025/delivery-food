@@ -47,6 +47,9 @@ class EnvironmentVariables {
   @IsNotEmpty()
   UPLOADS_DIR: string = 'uploads';
 
+  @IsUrl({ require_tld: false })
+  PHOTON_URL: string = 'https://photon.komoot.io';
+
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL: string = 'info';
 }
