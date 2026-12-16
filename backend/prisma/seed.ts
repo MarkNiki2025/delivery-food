@@ -1,0 +1,50 @@
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { hash } from 'argon2';
+import { PrismaClient, Role } from '../src/generated/prisma/client.js';
+
+type SeedUser = { email: string; name: string; role: Role };
+
+const USERS: SeedUser[] = [
+  { email: 'admin@quickbite.test', name: 'Адмін', role: Role.ADMIN },
+  { email: 'olena@quickbite.test', name: 'Олена', role: Role.CLIENT },
+  { email: 'napoli@quickbite.test', name: 'Napoli', role: Role.RESTAURANT },
+  { email: 'greenbowl@quickbite.test', name: 'Green Bowl', role: Role.RESTAURANT },
+  { email: 'burgerlab@quickbite.test', name: 'Burger Lab', role: Role.RESTAURANT },
+  { email: 'sakura@quickbite.test', name: 'Sakura', role: Role.RESTAURANT },
+  { email: 'sweetcorner@quickbite.test', name: 'Sweet Corner', role: Role.RESTAURANT },
+  { email: 'phohanoi@quickbite.test', name: 'Pho Hanoi', role: Role.RESTAURANT },
+  { email: 'trattoria@quickbite.test', name: 'Trattoria', role: Role.RESTAURANT },
+  { email: 'tacoloco@quickbite.test', name: 'Taco Loco', role: Role.RESTAURANT },
+  { email: 'maksym@quickbite.test', name: 'Максим', role: Role.COURIER },
+  { email: 'ihor@quickbite.test', name: 'Ігор', role: Role.COURIER },
+  { email: 'andrii@quickbite.test', name: 'Андрій', role: Role.COURIER },
+  { email: 'oksana@quickbite.test', name: 'Оксана', role: Role.COURIER },
+  { email: 'taras@quickbite.test', name: 'Тарас', role: Role.COURIER },
+];
+
+export async function seed(prisma: PrismaClient): Promise<void> {
+  const password = process.env.SEED_PASSWORD;
+  if (!password) throw new Error('SEED_PASSWORD is not set');
+  const passwordHash = await hash(password);
+
+  for (const user of USERS) {
+    await prisma.user.upsert({
+      where: { email: user.email },
+      update: { name: user.name, role: user.role, passwordHash },
+      create: { ...user, passwordHash },
+    });
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error('DATABASE_URL is not set');
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+  try {
+    await seed(prisma);
+    console.log(`Seeded ${USERS.length} users`);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
