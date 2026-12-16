@@ -7,6 +7,11 @@ export type ErrorCode =
   | 'INVALID_CREDENTIALS'
   | 'INVALID_REFRESH_TOKEN'
   | 'RATE_LIMITED'
+  | 'RESTAURANT_NOT_ACCEPTING'
+  | 'RESTAURANT_CLOSED'
+  | 'OUT_OF_DELIVERY_ZONE'
+  | 'ITEM_UNAVAILABLE'
+  | 'INVALID_OPTIONS'
   | 'INTERNAL';
 
 export const STATUS_TO_CODE: Record<number, ErrorCode> = {
