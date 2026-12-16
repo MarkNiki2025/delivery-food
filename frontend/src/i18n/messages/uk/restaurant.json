@@ -1,0 +1,18 @@
+{
+  "backToCatalog": "Усі заклади",
+  "rating": "Рейтинг {rating} з 5, {count, plural, one {# відгук} few {# відгуки} many {# відгуків} other {# відгуку}}",
+  "eta": "{min}–{max} хв",
+  "openUntil": "працює до {time}",
+  "closed": "Зачинено",
+  "notAccepting": "Не приймає замовлень",
+  "deliveryFee": "Доставка {fee}",
+  "freeDelivery": "Безкоштовна доставка",
+  "outOfDeliveryZone": "Не доставляє на вашу адресу",
+  "categories": "Категорії меню",
+  "outOfStock": "Немає в наявності",
+  "emptyMenu": "Меню поки порожнє",
+  "notFound": "Заклад не знайдено",
+  "notFoundHint": "Можливо, посилання застаріло. Оберіть заклад зі списку.",
+  "loadError": "Не вдалося завантажити меню",
+  "retry": "Спробувати ще"
+}

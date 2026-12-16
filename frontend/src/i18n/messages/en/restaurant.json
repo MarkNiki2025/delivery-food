@@ -1,0 +1,18 @@
+{
+  "backToCatalog": "All restaurants",
+  "rating": "Rated {rating} out of 5, {count, plural, one {# review} other {# reviews}}",
+  "eta": "{min}–{max} min",
+  "openUntil": "open until {time}",
+  "closed": "Closed",
+  "notAccepting": "Not accepting orders",
+  "deliveryFee": "Delivery {fee}",
+  "freeDelivery": "Free delivery",
+  "outOfDeliveryZone": "Does not deliver to your address",
+  "categories": "Menu categories",
+  "outOfStock": "Out of stock",
+  "emptyMenu": "The menu is empty for now",
+  "notFound": "Restaurant not found",
+  "notFoundHint": "The link may be outdated. Pick a restaurant from the list.",
+  "loadError": "Could not load the menu",
+  "retry": "Try again"
+}

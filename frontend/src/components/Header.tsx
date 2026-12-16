@@ -1,5 +1,6 @@
 import { ScooterIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Suspense } from 'react';
 import { DeliveryAddressLabel } from '@/features/delivery-address/components/DeliveryAddressLabel';
 import { Link } from '@/i18n/navigation';
 import { LocaleSwitcher } from './LocaleSwitcher';
@@ -21,7 +22,9 @@ export function Header() {
         </Link>
         <DeliveryAddressLabel />
         <div className="ml-auto flex items-center gap-2">
-          <LocaleSwitcher />
+          <Suspense fallback={<div className="h-8 w-24 rounded-full border bg-card" />}>
+            <LocaleSwitcher />
+          </Suspense>
           <ThemeToggle />
           <UserMenu />
         </div>
