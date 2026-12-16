@@ -15,5 +15,6 @@
     "courier": "Courier dashboard",
     "adminLive": "Live map"
   },
-  "comingSoon": "Coming in stage {stage}"
+  "comingSoon": "Coming in stage {stage}",
+  "deliveryAddress": "Delivery address"
 }

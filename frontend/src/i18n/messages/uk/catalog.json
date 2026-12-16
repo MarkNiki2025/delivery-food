@@ -1,0 +1,36 @@
+{
+  "title": "Що замовимо сьогодні?",
+  "searchLabel": "Пошук страви чи закладу",
+  "searchPlaceholder": "Страва чи заклад",
+  "openNow": "Відкрито зараз",
+  "maxEta": "До {minutes} хв",
+  "sortLabel": "Сортування: {value}",
+  "sort": {
+    "distance": "відстань",
+    "rating": "рейтинг"
+  },
+  "cuisineFilter": "Кухня",
+  "allCuisines": "Усе",
+  "cuisines": {
+    "PIZZA": "Піца",
+    "SUSHI": "Суші",
+    "BURGERS": "Бургери",
+    "HEALTHY": "Здорове",
+    "DESSERTS": "Десерти",
+    "ASIAN": "Азійська",
+    "ITALIAN": "Італійська",
+    "MEXICAN": "Мексиканська"
+  },
+  "eta": "{min}–{max} хв",
+  "freeDelivery": "Безкоштовно",
+  "deliveryFee": "Доставка {fee}",
+  "closed": "Зачинено",
+  "notAccepting": "Не приймає замовлень",
+  "rating": "Рейтинг {rating} з 5, {count, plural, one {# відгук} few {# відгуки} many {# відгуків} other {# відгуку}}",
+  "empty": "Нічого не знайдено",
+  "emptyHint": "Спробуйте змінити або скинути фільтри",
+  "resetFilters": "Скинути фільтри",
+  "loadError": "Не вдалося завантажити заклади",
+  "retry": "Спробувати ще",
+  "loadMore": "Показати ще"
+}

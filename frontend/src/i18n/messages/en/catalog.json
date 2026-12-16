@@ -1,0 +1,36 @@
+{
+  "title": "What are we ordering today?",
+  "searchLabel": "Search dishes or restaurants",
+  "searchPlaceholder": "Dish or restaurant",
+  "openNow": "Open now",
+  "maxEta": "Under {minutes} min",
+  "sortLabel": "Sort: {value}",
+  "sort": {
+    "distance": "distance",
+    "rating": "rating"
+  },
+  "cuisineFilter": "Cuisine",
+  "allCuisines": "All",
+  "cuisines": {
+    "PIZZA": "Pizza",
+    "SUSHI": "Sushi",
+    "BURGERS": "Burgers",
+    "HEALTHY": "Healthy",
+    "DESSERTS": "Desserts",
+    "ASIAN": "Asian",
+    "ITALIAN": "Italian",
+    "MEXICAN": "Mexican"
+  },
+  "eta": "{min}–{max} min",
+  "freeDelivery": "Free delivery",
+  "deliveryFee": "Delivery {fee}",
+  "closed": "Closed",
+  "notAccepting": "Not accepting orders",
+  "rating": "Rated {rating} out of 5, {count, plural, one {# review} other {# reviews}}",
+  "empty": "Nothing found",
+  "emptyHint": "Try changing or resetting the filters",
+  "resetFilters": "Reset filters",
+  "loadError": "Could not load restaurants",
+  "retry": "Try again",
+  "loadMore": "Show more"
+}

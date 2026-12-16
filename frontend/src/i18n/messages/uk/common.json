@@ -15,5 +15,6 @@
     "courier": "Кабінет кур’єра",
     "adminLive": "Жива карта"
   },
-  "comingSoon": "З’явиться на етапі {stage}"
+  "comingSoon": "З’явиться на етапі {stage}",
+  "deliveryAddress": "Адреса доставки"
 }
