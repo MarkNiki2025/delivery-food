@@ -10,5 +10,13 @@
   "replaceTitle": "Почати новий кошик?",
   "replaceDescription": "У кошику вже є страви з «{name}». Замовлення можна зробити лише з одного закладу, тож попередній кошик буде очищено.",
   "replaceCancel": "Залишити",
-  "replaceConfirm": "Почати новий"
+  "replaceConfirm": "Почати новий",
+  "from": "Із <link>{name}</link>",
+  "clear": "Очистити",
+  "subtotal": "Страви",
+  "subtotalHint": "Доставку, знижку й підсумок порахуємо під час оформлення",
+  "quantityOf": "Кількість: {name}",
+  "decrease": "Менше: {name}",
+  "increase": "Більше: {name}",
+  "remove": "Прибрати {name}"
 }

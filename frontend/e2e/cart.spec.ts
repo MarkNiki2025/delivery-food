@@ -44,3 +44,21 @@ test('adding from another restaurant asks to start a new cart', async ({ page })
   await expect(page.getByText('«Філадельфія» додано в кошик')).toBeVisible();
   await expect(page.getByText('1 страва у кошику')).toBeAttached();
 });
+
+test('cart panel lists dishes and updates the dishes sum', async ({ page }) => {
+  await page.goto('/r/napoli-pizza');
+  await page.getByRole('button', { name: 'Додати «Cola 0.5» у кошик' }).click();
+  await page.getByRole('button', { name: 'Додати «Тірамісу» у кошик' }).click();
+  await page.getByRole('button', { name: /^Кошик/ }).click();
+  const panel = page.getByRole('dialog', { name: 'Ваш кошик' });
+  await expect(panel.getByRole('listitem')).toHaveCount(2);
+  await expect(panel).toContainText('161 ₴');
+  await panel.getByRole('button', { name: 'Більше: Cola 0.5' }).click();
+  await expect(panel).toContainText('203 ₴');
+  await panel.getByRole('button', { name: 'Прибрати Тірамісу' }).click();
+  await expect(panel.getByRole('listitem')).toHaveCount(1);
+  await expect(panel).toContainText('84 ₴');
+  await panel.getByRole('button', { name: 'Менше: Cola 0.5' }).click();
+  await panel.getByRole('button', { name: 'Менше: Cola 0.5' }).click();
+  await expect(panel).toContainText('Кошик порожній');
+});

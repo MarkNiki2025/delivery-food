@@ -10,5 +10,13 @@
   "replaceTitle": "Start a new cart?",
   "replaceDescription": "Your cart already has dishes from “{name}”. An order can come from one restaurant only, so the current cart will be cleared.",
   "replaceCancel": "Keep",
-  "replaceConfirm": "Start new"
+  "replaceConfirm": "Start new",
+  "from": "From <link>{name}</link>",
+  "clear": "Clear",
+  "subtotal": "Dishes",
+  "subtotalHint": "Delivery, discount and total are calculated at checkout",
+  "quantityOf": "Quantity: {name}",
+  "decrease": "Fewer: {name}",
+  "increase": "More: {name}",
+  "remove": "Remove {name}"
 }
