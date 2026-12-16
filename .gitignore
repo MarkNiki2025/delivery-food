@@ -8,3 +8,4 @@ test-results
 backend/src/generated
 *.tsbuildinfo
 backend/uploads
+backend/uploads-test

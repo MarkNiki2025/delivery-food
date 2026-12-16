@@ -8,6 +8,7 @@ export type RestaurantCard = {
   id: string;
   slug: string;
   name: string;
+  imageUrl: string | null;
   cuisine: Cuisine;
   ratingAvg: number;
   ratingCount: number;

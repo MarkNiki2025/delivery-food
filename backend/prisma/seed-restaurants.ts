@@ -1,4 +1,13 @@
+import { mkdir, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
 import { Cuisine, PrismaClient } from '../src/generated/prisma/client.js';
+
+export type SeedOptions = { restaurantImagesDir?: string };
+
+const DEFAULT_RESTAURANT_IMAGES_DIR = path.join(import.meta.dirname, '..', 'seed', 'images', 'restaurants');
+const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
+const COVER_WIDTH = 1200;
 
 type SeedOption = { name: string; priceDelta: number };
 
@@ -376,15 +385,21 @@ const RESTAURANTS: SeedRestaurant[] = [
   },
 ];
 
-export async function seedRestaurants(prisma: PrismaClient, ownerIds: Map<string, string>): Promise<void> {
+export async function seedRestaurants(
+  prisma: PrismaClient,
+  ownerIds: Map<string, string>,
+  options: SeedOptions = {},
+): Promise<void> {
+  const covers = await convertCovers(options.restaurantImagesDir ?? DEFAULT_RESTAURANT_IMAGES_DIR);
   for (const { ownerEmail, hours, menu, ...data } of RESTAURANTS) {
     const ownerId = ownerIds.get(ownerEmail);
     if (!ownerId) throw new Error(`Seed owner ${ownerEmail} is missing`);
 
+    const imageUrl = covers.get(data.slug) ?? null;
     const restaurant = await prisma.restaurant.upsert({
       where: { slug: data.slug },
-      update: { ...data, ownerId },
-      create: { ...data, ownerId },
+      update: { ...data, ownerId, imageUrl },
+      create: { ...data, ownerId, imageUrl },
     });
 
     await prisma.$transaction([
@@ -429,4 +444,22 @@ export async function seedRestaurants(prisma: PrismaClient, ownerIds: Map<string
       });
     }
   }
+}
+
+async function convertCovers(sourceDir: string): Promise<Map<string, string>> {
+  const files = await readdir(sourceDir).catch(() => [] as string[]);
+  const targetDir = path.resolve(process.env.UPLOADS_DIR ?? 'uploads', 'restaurants');
+  await mkdir(targetDir, { recursive: true });
+  const covers = new Map<string, string>();
+  for (const file of files) {
+    const { name: slug, ext } = path.parse(file);
+    if (!IMAGE_EXTENSIONS.includes(ext.toLowerCase())) continue;
+    await sharp(path.join(sourceDir, file))
+      .rotate()
+      .resize({ width: COVER_WIDTH, withoutEnlargement: true })
+      .webp({ quality: 80 })
+      .toFile(path.join(targetDir, `${slug}.webp`));
+    covers.set(slug, `/uploads/restaurants/${slug}.webp`);
+  }
+  return covers;
 }

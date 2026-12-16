@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hash } from 'argon2';
 import { PrismaClient, PromoType, Role } from '../src/generated/prisma/client.js';
-import { seedRestaurants } from './seed-restaurants.js';
+import { type SeedOptions, seedRestaurants } from './seed-restaurants.js';
 
 type SeedUser = { email: string; name: string; role: Role };
 
@@ -24,7 +24,7 @@ const USERS: SeedUser[] = [
   { email: 'taras@quickbite.test', name: 'Тарас', role: Role.COURIER },
 ];
 
-export async function seed(prisma: PrismaClient): Promise<void> {
+export async function seed(prisma: PrismaClient, options: SeedOptions = {}): Promise<void> {
   const password = process.env.SEED_PASSWORD;
   if (!password) throw new Error('SEED_PASSWORD is not set');
   const passwordHash = await hash(password);
@@ -39,7 +39,7 @@ export async function seed(prisma: PrismaClient): Promise<void> {
     userIds.set(saved.email, saved.id);
   }
 
-  await seedRestaurants(prisma, userIds);
+  await seedRestaurants(prisma, userIds, options);
   await seedPromoCodes(prisma);
 }
 
