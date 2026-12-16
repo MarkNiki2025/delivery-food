@@ -19,6 +19,7 @@ import { PrismaModule } from '@/infra/prisma/prisma.module.js';
 import { RedisThrottlerStorage } from '@/infra/redis/redis-throttler.storage.js';
 import { RedisModule } from '@/infra/redis/redis.module.js';
 import { RedisService } from '@/infra/redis/redis.service.js';
+import { StorageModule } from '@/infra/storage/storage.module.js';
 
 const REQUEST_ID_PATTERN = /^[\w-]{1,128}$/;
 const reflector = new Reflector();
@@ -49,6 +50,7 @@ const reflector = new Reflector();
     }),
     PrismaModule,
     RedisModule,
+    StorageModule,
     ThrottlerModule.forRootAsync({
       inject: [ConfigService, RedisService],
       useFactory: (config: ConfigService, redis: RedisService) => ({

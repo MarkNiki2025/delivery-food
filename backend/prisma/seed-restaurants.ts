@@ -1,13 +1,14 @@
-import { mkdir, readdir } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import path from 'node:path';
-import sharp from 'sharp';
 import { Cuisine, PrismaClient } from '../src/generated/prisma/client.js';
+import { StorageService } from '../src/infra/storage/storage.service.js';
 
-export type SeedOptions = { restaurantImagesDir?: string };
+export type SeedOptions = { restaurantImagesDir?: string; menuImagesDir?: string };
 
-const DEFAULT_RESTAURANT_IMAGES_DIR = path.join(import.meta.dirname, '..', 'seed', 'images', 'restaurants');
+const SEED_IMAGES_DIR = path.join(import.meta.dirname, '..', 'seed', 'images');
 const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
 const COVER_WIDTH = 1200;
+const DISH_WIDTH = 800;
 
 type SeedOption = { name: string; priceDelta: number };
 
@@ -390,7 +391,8 @@ export async function seedRestaurants(
   ownerIds: Map<string, string>,
   options: SeedOptions = {},
 ): Promise<void> {
-  const covers = await convertCovers(options.restaurantImagesDir ?? DEFAULT_RESTAURANT_IMAGES_DIR);
+  const storage = new StorageService(process.env.UPLOADS_DIR ?? 'uploads');
+  const covers = await convertCovers(storage, options.restaurantImagesDir ?? path.join(SEED_IMAGES_DIR, 'restaurants'));
   for (const { ownerEmail, hours, menu, ...data } of RESTAURANTS) {
     const ownerId = ownerIds.get(ownerEmail);
     if (!ownerId) throw new Error(`Seed owner ${ownerEmail} is missing`);
@@ -444,22 +446,35 @@ export async function seedRestaurants(
       });
     }
   }
+  await seedMenuPhotos(prisma, storage, options.menuImagesDir ?? path.join(SEED_IMAGES_DIR, 'menu'));
 }
 
-async function convertCovers(sourceDir: string): Promise<Map<string, string>> {
-  const files = await readdir(sourceDir).catch(() => [] as string[]);
-  const targetDir = path.resolve(process.env.UPLOADS_DIR ?? 'uploads', 'restaurants');
-  await mkdir(targetDir, { recursive: true });
+async function imageFiles(dir: string): Promise<{ file: string; name: string }[]> {
+  const files = await readdir(dir).catch(() => [] as string[]);
+  return files
+    .map((file) => ({ file: path.join(dir, file), ...path.parse(file) }))
+    .filter(({ ext }) => IMAGE_EXTENSIONS.includes(ext.toLowerCase()))
+    .map(({ file, name }) => ({ file, name: name.normalize('NFC') }));
+}
+
+async function convertCovers(storage: StorageService, sourceDir: string): Promise<Map<string, string>> {
   const covers = new Map<string, string>();
-  for (const file of files) {
-    const { name: slug, ext } = path.parse(file);
-    if (!IMAGE_EXTENSIONS.includes(ext.toLowerCase())) continue;
-    await sharp(path.join(sourceDir, file))
-      .rotate()
-      .resize({ width: COVER_WIDTH, withoutEnlargement: true })
-      .webp({ quality: 80 })
-      .toFile(path.join(targetDir, `${slug}.webp`));
-    covers.set(slug, `/uploads/restaurants/${slug}.webp`);
+  for (const { file, name: slug } of await imageFiles(sourceDir)) {
+    covers.set(slug, await storage.saveImage(file, 'restaurants', { width: COVER_WIDTH, name: slug }));
   }
   return covers;
+}
+
+async function seedMenuPhotos(prisma: PrismaClient, storage: StorageService, sourceDir: string): Promise<void> {
+  for (const { slug } of RESTAURANTS) {
+    for (const { file, name } of await imageFiles(path.join(sourceDir, slug))) {
+      const item = await prisma.menuItem.findFirst({ where: { name, restaurant: { slug } } });
+      if (!item) throw new Error(`Seed photo ${slug}/${name} matches no dish`);
+      const imageUrl = await storage.saveImage(file, 'menu', { width: DISH_WIDTH, name: item.id });
+      if (item.imageUrl !== imageUrl) {
+        await prisma.menuItem.update({ where: { id: item.id }, data: { imageUrl } });
+        await storage.remove(item.imageUrl);
+      }
+    }
+  }
 }

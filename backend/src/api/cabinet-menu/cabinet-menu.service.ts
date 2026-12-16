@@ -1,14 +1,19 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { fileTypeFromBuffer } from 'file-type';
+import { CabinetRestaurantService } from '@/api/cabinet-restaurant/cabinet-restaurant.service.js';
 import type { MenuItemView } from '@/api/restaurants/restaurants.types.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import type { Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
+import { StorageService } from '@/infra/storage/storage.service.js';
 import { CategoryDto } from './dto/category.dto.js';
 import { CreateMenuItemDto, UpdateMenuItemDto } from './dto/menu-item.dto.js';
 import { OptionGroupDto, ReplaceOptionGroupsDto } from './dto/option-groups.dto.js';
-import { CabinetRestaurantService } from '@/api/cabinet-restaurant/cabinet-restaurant.service.js';
 
 type CategoryView = { id: string; name: string; sortOrder: number };
+
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const PHOTO_WIDTH = 800;
 
 const ITEM_WITH_OPTIONS = {
   optionGroups: { orderBy: { sortOrder: 'asc' }, include: { options: { orderBy: { sortOrder: 'asc' } } } },
@@ -21,6 +26,7 @@ export class CabinetMenuService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cabinet: CabinetRestaurantService,
+    private readonly storage: StorageService,
   ) {}
 
   async createCategory(userId: string, dto: CategoryDto): Promise<CategoryView> {
@@ -47,8 +53,13 @@ export class CabinetMenuService {
 
   async deleteCategory(userId: string, categoryId: string): Promise<void> {
     const { id: restaurantId } = await this.cabinet.ownRestaurant(userId);
+    const items = await this.prisma.menuItem.findMany({
+      where: { categoryId, restaurantId },
+      select: { imageUrl: true },
+    });
     const { count } = await this.prisma.menuCategory.deleteMany({ where: { id: categoryId, restaurantId } });
     if (count === 0) throw notFound();
+    await Promise.all(items.map((item) => this.storage.remove(item.imageUrl)));
   }
 
   async reorderCategories(userId: string, ids: string[]): Promise<void> {
@@ -70,7 +81,6 @@ export class CabinetMenuService {
         name: dto.name,
         description: dto.description,
         price: dto.price,
-        imageUrl: dto.imageUrl,
         sortOrder: await this.nextItemSortOrder(dto.categoryId),
       },
       include: ITEM_WITH_OPTIONS,
@@ -90,7 +100,6 @@ export class CabinetMenuService {
         name: dto.name,
         description: dto.description,
         price: dto.price,
-        imageUrl: dto.imageUrl,
         ...(movesCategory ? { sortOrder: await this.nextItemSortOrder(dto.categoryId!) } : {}),
       },
       include: ITEM_WITH_OPTIONS,
@@ -100,8 +109,35 @@ export class CabinetMenuService {
 
   async deleteItem(userId: string, itemId: string): Promise<void> {
     const { id: restaurantId } = await this.cabinet.ownRestaurant(userId);
-    const { count } = await this.prisma.menuItem.deleteMany({ where: { id: itemId, restaurantId } });
-    if (count === 0) throw notFound();
+    const item = await this.ownItem(restaurantId, itemId);
+    await this.prisma.menuItem.delete({ where: { id: item.id } });
+    await this.storage.remove(item.imageUrl);
+  }
+
+  async setPhoto(userId: string, itemId: string, file: Buffer | undefined): Promise<MenuItemView> {
+    const { id: restaurantId } = await this.cabinet.ownRestaurant(userId);
+    const item = await this.ownItem(restaurantId, itemId);
+    const type = file && (await fileTypeFromBuffer(file));
+    if (!file || !type || !PHOTO_TYPES.includes(type.mime)) throw invalidFile();
+    const imageUrl = await this.storage.saveImage(file, 'menu', { width: PHOTO_WIDTH }).catch(() => {
+      throw invalidFile();
+    });
+    return this.replaceImage(item, imageUrl);
+  }
+
+  async removePhoto(userId: string, itemId: string): Promise<MenuItemView> {
+    const { id: restaurantId } = await this.cabinet.ownRestaurant(userId);
+    return this.replaceImage(await this.ownItem(restaurantId, itemId), null);
+  }
+
+  private async replaceImage(item: { id: string; imageUrl: string | null }, imageUrl: string | null): Promise<MenuItemView> {
+    const updated = await this.prisma.menuItem.update({
+      where: { id: item.id },
+      data: { imageUrl },
+      include: ITEM_WITH_OPTIONS,
+    });
+    await this.storage.remove(item.imageUrl);
+    return toItemView(updated);
   }
 
   async setAvailability(userId: string, itemId: string, isAvailable: boolean): Promise<MenuItemView> {
@@ -162,10 +198,13 @@ export class CabinetMenuService {
     if (!category) throw notFound();
   }
 
-  private async ownItem(restaurantId: string, itemId: string): Promise<{ categoryId: string }> {
+  private async ownItem(
+    restaurantId: string,
+    itemId: string,
+  ): Promise<{ id: string; categoryId: string; imageUrl: string | null }> {
     const item = await this.prisma.menuItem.findFirst({
       where: { id: itemId, restaurantId },
-      select: { categoryId: true },
+      select: { id: true, categoryId: true, imageUrl: true },
     });
     if (!item) throw notFound();
     return item;
@@ -179,6 +218,10 @@ export class CabinetMenuService {
 
 function notFound(): AppException {
   return new AppException('NOT_FOUND', HttpStatus.NOT_FOUND);
+}
+
+function invalidFile(): AppException {
+  return new AppException('INVALID_FILE', HttpStatus.UNPROCESSABLE_ENTITY, { allowed: PHOTO_TYPES });
 }
 
 function assertSameIds(current: { id: string }[], ids: string[]): void {

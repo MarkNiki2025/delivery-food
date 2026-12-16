@@ -19,6 +19,8 @@ export type ErrorCode =
   | 'PROMO_WRONG_RESTAURANT'
   | 'PROMO_ALREADY_USED'
   | 'PROMO_LIMIT_REACHED'
+  | 'INVALID_FILE'
+  | 'FILE_TOO_LARGE'
   | 'INTERNAL';
 
 export const STATUS_TO_CODE: Record<number, ErrorCode> = {
@@ -26,5 +28,6 @@ export const STATUS_TO_CODE: Record<number, ErrorCode> = {
   401: 'UNAUTHORIZED',
   403: 'FORBIDDEN',
   404: 'NOT_FOUND',
+  413: 'FILE_TOO_LARGE',
   429: 'RATE_LIMITED',
 };
