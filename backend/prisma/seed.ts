@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hash } from 'argon2';
-import { PrismaClient, Role } from '../src/generated/prisma/client.js';
+import { PrismaClient, PromoType, Role } from '../src/generated/prisma/client.js';
 import { seedRestaurants } from './seed-restaurants.js';
 
 type SeedUser = { email: string; name: string; role: Role };
@@ -40,6 +40,48 @@ export async function seed(prisma: PrismaClient): Promise<void> {
   }
 
   await seedRestaurants(prisma, userIds);
+  await seedPromoCodes(prisma);
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+async function seedPromoCodes(prisma: PrismaClient): Promise<void> {
+  const now = Date.now();
+  const napoli = await prisma.restaurant.findUniqueOrThrow({ where: { slug: 'napoli-pizza' } });
+  const active = { validFrom: new Date(now - DAY_MS), validTo: new Date(now + 365 * DAY_MS) };
+  const codes = [
+    {
+      code: 'PIZZA10',
+      type: PromoType.PERCENT,
+      value: 10,
+      minOrderAmount: 20000,
+      usageLimit: 100,
+      restaurantId: napoli.id,
+      ...active,
+    },
+    {
+      code: 'WELCOME50',
+      type: PromoType.FIXED,
+      value: 5000,
+      minOrderAmount: 30000,
+      usageLimit: 1000,
+      restaurantId: null,
+      ...active,
+    },
+    {
+      code: 'EXPIRED',
+      type: PromoType.PERCENT,
+      value: 20,
+      minOrderAmount: 0,
+      usageLimit: 100,
+      restaurantId: null,
+      validFrom: new Date(now - 60 * DAY_MS),
+      validTo: new Date(now - 30 * DAY_MS),
+    },
+  ];
+  for (const { code, ...data } of codes) {
+    await prisma.promoCode.upsert({ where: { code }, update: data, create: { code, ...data } });
+  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

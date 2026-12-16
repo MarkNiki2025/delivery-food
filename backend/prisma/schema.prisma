@@ -17,17 +17,18 @@ enum Role {
 }
 
 model User {
-  id            String         @id @default(uuid())
-  email         String         @unique
-  passwordHash  String
-  name          String
-  phone         String?
-  role          Role           @default(CLIENT)
-  locale        String         @default("uk")
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  refreshTokens RefreshToken[]
-  restaurant    Restaurant?
+  id               String            @id @default(uuid())
+  email            String            @unique
+  passwordHash     String
+  name             String
+  phone            String?
+  role             Role              @default(CLIENT)
+  locale           String            @default("uk")
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  refreshTokens    RefreshToken[]
+  restaurant       Restaurant?
+  promoRedemptions PromoRedemption[]
 
   @@index([createdAt, id])
 }
@@ -79,6 +80,7 @@ model Restaurant {
   openingHours      OpeningHours[]
   categories        MenuCategory[]
   menuItems         MenuItem[]
+  promoCodes        PromoCode[]
 
   @@index([cuisine])
   @@index([location], map: "Restaurant_location_gist", type: Gist)
@@ -147,4 +149,37 @@ model Option {
   group      OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
 
   @@index([groupId, sortOrder])
+}
+
+enum PromoType {
+  PERCENT
+  FIXED
+}
+
+model PromoCode {
+  id             String            @id @default(uuid())
+  code           String            @unique
+  type           PromoType
+  value          Int
+  minOrderAmount Int               @default(0)
+  validFrom      DateTime
+  validTo        DateTime
+  usageLimit     Int
+  usedCount      Int               @default(0)
+  restaurantId   String?
+  createdAt      DateTime          @default(now())
+  restaurant     Restaurant?       @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  redemptions    PromoRedemption[]
+}
+
+model PromoRedemption {
+  id          String    @id @default(uuid())
+  promoCodeId String
+  userId      String
+  orderId     String    @unique
+  createdAt   DateTime  @default(now())
+  promoCode   PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([promoCodeId, userId])
 }
