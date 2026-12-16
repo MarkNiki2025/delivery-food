@@ -1,13 +1,17 @@
 'use client';
 
+import { PlusIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import type { MenuItem } from '@/entities/restaurant/restaurant.types';
 import { cn } from '@/shared/lib/utils';
 import { useMoney } from '../hooks/useMoney';
 
-export function MenuItemRow({ item }: { item: MenuItem }) {
+type MenuItemRowProps = { item: MenuItem; onAdd?: (item: MenuItem) => void };
+
+export function MenuItemRow({ item, onAdd }: MenuItemRowProps) {
   const t = useTranslations('restaurant');
   const money = useMoney();
 
@@ -36,7 +40,19 @@ export function MenuItemRow({ item }: { item: MenuItem }) {
           </Badge>
         )}
       </div>
-      <p className="shrink-0 font-semibold">{money(item.price)}</p>
+      <div className="flex shrink-0 flex-col items-end justify-between gap-3 self-stretch">
+        <p className="font-semibold">{money(item.price)}</p>
+        {onAdd && item.isAvailable && (
+          <Button
+            size="icon"
+            className="rounded-full"
+            aria-label={item.optionGroups.length > 0 ? t('chooseOptions', { name: item.name }) : t('addToCart', { name: item.name })}
+            onClick={() => onAdd(item)}
+          >
+            <PlusIcon aria-hidden />
+          </Button>
+        )}
+      </div>
     </article>
   );
 }

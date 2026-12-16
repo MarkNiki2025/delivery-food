@@ -7,13 +7,19 @@ import { useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { restaurantQuery } from '@/entities/restaurant/restaurant.queries';
+import type { MenuItem } from '@/entities/restaurant/restaurant.types';
+import type { CartLineDraft } from '@/features/cart/cart.types';
+import { ReplaceCartDialog } from '@/features/cart/components/ReplaceCartDialog';
+import { useAddToCart } from '@/features/cart/hooks/useAddToCart';
 import { useDeliveryAddressStore } from '@/features/delivery-address/model/delivery-address.store';
 import { Link } from '@/i18n/navigation';
 import { toApiError } from '@/shared/api/api-error';
 import { CategoryTabs } from './components/CategoryTabs';
+import { MenuItemDialog } from './components/MenuItemDialog';
 import { MenuSection } from './components/MenuSection';
 import { RestaurantHero } from './components/RestaurantHero';
 import { useActiveCategory } from './hooks/useActiveCategory';
+import { useItemDialog } from './hooks/useItemDialog';
 
 export function RestaurantScreen() {
   const t = useTranslations('restaurant');
@@ -23,6 +29,31 @@ export function RestaurantScreen() {
   const query = useQuery(restaurantQuery(slug, { lat, lng }));
   const categories = query.data?.categories.filter((category) => category.items.length > 0) ?? [];
   const [activeId, selectCategory] = useActiveCategory(categories.map((category) => category.id));
+  const itemDialog = useItemDialog();
+  const cart = useAddToCart();
+  const restaurant = query.data;
+  const canOrder = restaurant ? restaurant.isOpen && restaurant.isAcceptingOrders : false;
+  const dialogItem =
+    categories.flatMap((category) => category.items).find((item) => item.id === itemDialog.itemId && item.isAvailable) ??
+    null;
+
+  const addDraft = (draft: CartLineDraft) => {
+    if (!restaurant) return;
+    cart.add({ id: restaurant.id, slug: restaurant.slug, name: restaurant.name }, draft);
+  };
+
+  const handleAdd = (item: MenuItem) => {
+    if (item.optionGroups.length > 0) {
+      itemDialog.open(item.id);
+      return;
+    }
+    addDraft({ menuItemId: item.id, name: item.name, unitPrice: item.price, options: [], quantity: 1 });
+  };
+
+  const addFromDialog = (draft: CartLineDraft) => {
+    itemDialog.close();
+    addDraft(draft);
+  };
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
@@ -69,13 +100,19 @@ export function RestaurantScreen() {
               <CategoryTabs categories={categories} activeId={activeId} onSelect={selectCategory} />
               <div className="flex flex-col gap-8">
                 {categories.map((category) => (
-                  <MenuSection key={category.id} category={category} />
+                  <MenuSection key={category.id} category={category} onAdd={canOrder ? handleAdd : undefined} />
                 ))}
               </div>
             </>
           )}
         </>
       )}
+      <MenuItemDialog item={canOrder ? dialogItem : null} onClose={itemDialog.close} onAdd={addFromDialog} />
+      <ReplaceCartDialog
+        currentRestaurant={cart.replaceFrom}
+        onConfirm={cart.confirmReplace}
+        onCancel={cart.cancelReplace}
+      />
     </main>
   );
 }

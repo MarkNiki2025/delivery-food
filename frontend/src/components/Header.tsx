@@ -1,6 +1,7 @@
 import { ScooterIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
+import { CartSheet } from '@/features/cart/components/CartSheet';
 import { DeliveryAddressLabel } from '@/features/delivery-address/components/DeliveryAddressLabel';
 import { Link } from '@/i18n/navigation';
 import { LocaleSwitcher } from './LocaleSwitcher';
@@ -25,6 +26,7 @@ export function Header() {
           <Suspense fallback={<div className="h-8 w-24 rounded-full border bg-card" />}>
             <LocaleSwitcher />
           </Suspense>
+          <CartSheet />
           <ThemeToggle />
           <UserMenu />
         </div>

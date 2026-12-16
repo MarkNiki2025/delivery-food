@@ -14,5 +14,14 @@
   "notFound": "Restaurant not found",
   "notFoundHint": "The link may be outdated. Pick a restaurant from the list.",
   "loadError": "Could not load the menu",
-  "retry": "Try again"
+  "retry": "Try again",
+  "addToCart": "Add “{name}” to cart",
+  "chooseOptions": "Choose options for “{name}”",
+  "required": "required",
+  "upTo": "up to {count}",
+  "quantity": "Quantity",
+  "decrease": "Decrease",
+  "increase": "Increase",
+  "addWithPrice": "Add · {price}",
+  "closeDialog": "Close"
 }

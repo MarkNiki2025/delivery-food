@@ -14,5 +14,14 @@
   "notFound": "Заклад не знайдено",
   "notFoundHint": "Можливо, посилання застаріло. Оберіть заклад зі списку.",
   "loadError": "Не вдалося завантажити меню",
-  "retry": "Спробувати ще"
+  "retry": "Спробувати ще",
+  "addToCart": "Додати «{name}» у кошик",
+  "chooseOptions": "Обрати опції для «{name}»",
+  "required": "обов’язково",
+  "upTo": "до {count}",
+  "quantity": "Кількість",
+  "decrease": "Менше",
+  "increase": "Більше",
+  "addWithPrice": "Додати · {price}",
+  "closeDialog": "Закрити"
 }
