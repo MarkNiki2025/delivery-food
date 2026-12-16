@@ -13,7 +13,9 @@ make up
 make seed
 ```
 
-`make up` creates `docker/.env`, `backend/.env` and `frontend/.env` from the `.env.example` files if they are missing, then builds and starts everything.
+`make up` creates `docker/.env`, `backend/.env` and `frontend/.env` from the `.env.example` files if they are missing, then starts everything. Images are built only on the first run, when they do not exist yet.
+
+Run `make build` instead after changing dependencies (`package.json`, `package-lock.json`) or a `Dockerfile`. It rebuilds the images and recreates the `node_modules` volumes, so the containers see the new packages. Database data is kept.
 
 Without make: `docker compose -f docker/compose.yml up --build -d`, then `docker compose -f docker/compose.yml exec backend npx prisma db seed`.
 
@@ -44,7 +46,7 @@ Registration on the site creates client accounts only.
 
 ## Decisions
 
-**Docker layout.** All compose files live in `docker/`, with a `Makefile` in the root as the single entry point. Backend and frontend run in a `dev` image stage with the source mounted for hot reload and `node_modules` kept in an anonymous volume, so host and container dependencies never mix. `--renew-anon-volumes` refreshes those volumes when `package.json` changes. Tests use their own compose project with tmpfs storage, so they never touch dev data.
+**Docker layout.** All compose files live in `docker/`, with a `Makefile` in the root as the single entry point. Backend and frontend run in a `dev` image stage with the source mounted for hot reload and `node_modules` kept in an anonymous volume, so host and container dependencies never mix. `make build` refreshes those volumes with `--renew-anon-volumes` when dependencies change, while `make up` only starts the existing images. Tests use their own compose project with tmpfs storage, so they never touch dev data.
 
 **Sessions with refresh rotation.** The access token is a short JWT (15 minutes) kept only in memory on the frontend, so a script injected into the page cannot read it from storage. The refresh token is a random value in an `httpOnly` cookie, stored in the database only as a SHA-256 hash. Each refresh deletes the old token and issues a new one in one atomic `DELETE ... RETURNING`, so a stolen token works at most once.
 
