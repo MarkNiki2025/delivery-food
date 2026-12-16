@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   output: 'standalone',
+  agentRules: false,
   experimental: {
     agentUpgrade: false,
   },
