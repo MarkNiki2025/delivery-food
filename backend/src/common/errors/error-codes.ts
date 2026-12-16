@@ -21,6 +21,7 @@ export type ErrorCode =
   | 'PROMO_LIMIT_REACHED'
   | 'INVALID_FILE'
   | 'FILE_TOO_LARGE'
+  | 'GEOCODER_UNAVAILABLE'
   | 'INTERNAL';
 
 export const STATUS_TO_CODE: Record<number, ErrorCode> = {

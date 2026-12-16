@@ -7,6 +7,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from '@/api/auth/auth.module.js';
 import { CabinetMenuModule } from '@/api/cabinet-menu/cabinet-menu.module.js';
 import { CabinetRestaurantModule } from '@/api/cabinet-restaurant/cabinet-restaurant.module.js';
+import { GeoModule } from '@/api/geo/geo.module.js';
 import { HealthModule } from '@/api/health/health.module.js';
 import { OrdersModule } from '@/api/orders/orders.module.js';
 import { RestaurantsModule } from '@/api/restaurants/restaurants.module.js';
@@ -74,6 +75,7 @@ const reflector = new Reflector();
     CabinetRestaurantModule,
     CabinetMenuModule,
     OrdersModule,
+    GeoModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
