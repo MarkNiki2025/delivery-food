@@ -1,9 +1,12 @@
 COMPOSE = docker compose -f docker/compose.yml
 COMPOSE_TEST = docker compose -f docker/compose.test.yml
 
-.PHONY: up down logs seed test e2e stripe-secret
+.PHONY: up build down logs seed test e2e stripe-secret
 
 up: docker/.env backend/.env frontend/.env
+	$(COMPOSE) up -d
+
+build: docker/.env backend/.env frontend/.env
 	$(COMPOSE) up --build -d --renew-anon-volumes
 
 down:
