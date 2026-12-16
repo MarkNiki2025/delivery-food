@@ -88,6 +88,28 @@ describe('seed', () => {
     expect(row.distance).toBeLessThan(1_000);
   });
 
+  it('creates demo promo codes once', async () => {
+    await seed(ctx.prisma);
+    await seed(ctx.prisma);
+    const codes = await ctx.prisma.promoCode.findMany({ orderBy: { code: 'asc' } });
+    expect(codes.map((code) => code.code)).toEqual(['EXPIRED', 'PIZZA10', 'WELCOME50']);
+    const napoli = await ctx.prisma.restaurant.findUniqueOrThrow({ where: { slug: 'napoli-pizza' } });
+    expect(codes.find((code) => code.code === 'PIZZA10')).toMatchObject({
+      type: 'PERCENT',
+      value: 10,
+      minOrderAmount: 20000,
+      restaurantId: napoli.id,
+    });
+    expect(codes.find((code) => code.code === 'EXPIRED')!.validTo.getTime()).toBeLessThan(Date.now());
+  });
+
+  it('refuses to count promo usage above the limit', async () => {
+    await seed(ctx.prisma);
+    await expect(
+      ctx.prisma.promoCode.update({ where: { code: 'PIZZA10' }, data: { usedCount: 101 } }),
+    ).rejects.toThrow();
+  });
+
   it('keeps the Obolon restaurant out of reach of Khreshchatyk', async () => {
     await seed(ctx.prisma);
     const rows = await ctx.prisma.$queryRaw<{ slug: string }[]>`
