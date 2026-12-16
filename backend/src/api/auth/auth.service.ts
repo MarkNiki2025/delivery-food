@@ -19,9 +19,10 @@ export class AuthService {
 
   async register(dto: RegisterDto): Promise<Session> {
     const passwordHash = await hash(dto.password);
+    const {email, name, phone } = dto;
     try {
       const user = await this.prisma.user.create({
-        data: { email: dto.email, name: dto.name, phone: dto.phone, passwordHash },
+        data: { email,name,phone,passwordHash },
       });
       return await this.tokens.createSession(user);
     } catch (error) {
