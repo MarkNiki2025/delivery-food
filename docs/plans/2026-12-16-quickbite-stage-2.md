@@ -44,7 +44,7 @@
 
 ### Задача 1: Відстань, вартість доставки, ETA (чисті функції)
 
-Гілка: `features/geo-delivery-utils`
+Гілка: `features/distance-delivery-fee-eta`
 
 **Файли:**
 - Create: `backend/src/common/utils/geo.ts`, `backend/src/common/utils/geo.spec.ts`
@@ -105,7 +105,7 @@ describe('travelMinutes / etaRange', () => {
 - [ ] **Крок 5: Коміт.**
 
 ```bash
-git checkout main && git pull && git checkout -b features/geo-delivery-utils
+git checkout main && git pull && git checkout -b features/distance-delivery-fee-eta
 git add backend/src/common/utils/geo.ts backend/src/common/utils/geo.spec.ts backend/src/common/utils/delivery.ts backend/src/common/utils/delivery.spec.ts
 git commit -m "feat(utils): add distance, delivery fee and eta helpers"
 ```
