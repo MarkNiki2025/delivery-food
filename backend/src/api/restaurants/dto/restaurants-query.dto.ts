@@ -1,10 +1,10 @@
 import { Type } from 'class-transformer';
 import { IsBooleanString, IsEnum, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { Cuisine } from '@/generated/prisma/enums.js';
-import type { CatalogSort } from '../restaurants.types.js';
-import { RestaurantQueryDto } from './restaurant-query.dto.js';
+import type { RestaurantsSort } from '../restaurants.types.js';
+import { PointQueryDto } from './point-query.dto.js';
 
-export class CatalogQueryDto extends RestaurantQueryDto {
+export class RestaurantsQueryDto extends PointQueryDto {
   @IsOptional()
   @IsString()
   @MaxLength(100)
@@ -27,7 +27,7 @@ export class CatalogQueryDto extends RestaurantQueryDto {
 
   @IsOptional()
   @IsIn(['distance', 'rating'])
-  sort?: CatalogSort;
+  sort?: RestaurantsSort;
 
   @IsOptional()
   @IsString()

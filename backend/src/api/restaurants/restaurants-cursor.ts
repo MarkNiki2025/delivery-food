@@ -1,19 +1,19 @@
 import { HttpStatus } from '@nestjs/common';
 import { AppException } from '@/common/errors/app.exception.js';
-import type { CatalogSort } from './restaurants.types.js';
+import type { RestaurantsSort } from './restaurants.types.js';
 
-export type CatalogCursor = { sort: CatalogSort; key: number; id: string; lat?: number; lng?: number };
+export type RestaurantsCursor = { sort: RestaurantsSort; key: number; id: string; lat?: number; lng?: number };
 
-type CursorScope = { sort: CatalogSort; lat?: number; lng?: number };
+type CursorScope = { sort: RestaurantsSort; lat?: number; lng?: number };
 
-type EncodedCursor = { s: CatalogSort; k: number; i: string; la?: number; lo?: number };
+type EncodedCursor = { s: RestaurantsSort; k: number; i: string; la?: number; lo?: number };
 
-export function encodeCatalogCursor(cursor: CatalogCursor): string {
+export function encodeRestaurantsCursor(cursor: RestaurantsCursor): string {
   const encoded: EncodedCursor = { s: cursor.sort, k: cursor.key, i: cursor.id, la: cursor.lat, lo: cursor.lng };
   return Buffer.from(JSON.stringify(encoded)).toString('base64url');
 }
 
-export function decodeCatalogCursor(raw: string, expected: CursorScope): CatalogCursor {
+export function decodeRestaurantsCursor(raw: string, expected: CursorScope): RestaurantsCursor {
   const cursor = parse(raw);
   if (cursor.sort !== expected.sort || cursor.lat !== expected.lat || cursor.lng !== expected.lng) {
     throw invalidCursor();
@@ -21,7 +21,7 @@ export function decodeCatalogCursor(raw: string, expected: CursorScope): Catalog
   return cursor;
 }
 
-function parse(raw: string): CatalogCursor {
+function parse(raw: string): RestaurantsCursor {
   let parsed: unknown;
   try {
     parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));

@@ -19,7 +19,7 @@ const KHRESHCHATYK = { lat: 50.4474, lng: 30.5223 };
 const TUESDAY_NOON_KYIV = new Date('2026-12-15T10:00:00Z');
 const WEDNESDAY_0130_KYIV = new Date('2026-12-15T23:30:00Z');
 
-describe('catalog', () => {
+describe('restaurants', () => {
   let ctx: Awaited<ReturnType<typeof createTestApp>>;
   const http = () => request(ctx.app.getHttpServer());
 

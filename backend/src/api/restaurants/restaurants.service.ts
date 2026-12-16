@@ -6,11 +6,11 @@ import type { GeoPoint } from '@/common/utils/geo.js';
 import { Prisma } from '@/generated/prisma/client.js';
 import type { Cuisine } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
-import { decodeCatalogCursor, encodeCatalogCursor } from './catalog-cursor.js';
-import { CatalogQueryDto } from './dto/catalog-query.dto.js';
-import { RestaurantQueryDto } from './dto/restaurant-query.dto.js';
+import { decodeRestaurantsCursor, encodeRestaurantsCursor } from './restaurants-cursor.js';
+import { RestaurantsQueryDto } from './dto/restaurants-query.dto.js';
+import { PointQueryDto } from './dto/point-query.dto.js';
 import { closesAtLocal, type HoursRow, isOpenAt } from './opening-hours.js';
-import type { CatalogCard, CatalogSort, RestaurantDetails } from './restaurants.types.js';
+import type { RestaurantCard, RestaurantsSort, RestaurantDetails } from './restaurants.types.js';
 
 type CardRow = {
   id: string;
@@ -30,19 +30,19 @@ type CardRow = {
 const MINUTES_PER_DAY = 1440;
 
 @Injectable()
-export class CatalogService {
+export class RestaurantsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(query: CatalogQueryDto): Promise<CursorPage<CatalogCard>> {
+  async list(query: RestaurantsQueryDto): Promise<CursorPage<RestaurantCard>> {
     const point = toPoint(query);
-    const sort: CatalogSort = query.sort ?? (point ? 'distance' : 'rating');
+    const sort: RestaurantsSort = query.sort ?? (point ? 'distance' : 'rating');
     if (!point && (sort === 'distance' || query.maxEta !== undefined)) {
       throw new AppException('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, {
         lat: ['lat and lng are required for distance sort and maxEta'],
       });
     }
     const cursor = query.cursor
-      ? decodeCatalogCursor(query.cursor, { sort, lat: point?.lat, lng: point?.lng })
+      ? decodeRestaurantsCursor(query.cursor, { sort, lat: point?.lat, lng: point?.lng })
       : undefined;
     const now = new Date();
 
@@ -86,7 +86,7 @@ export class CatalogService {
     const last = items[items.length - 1];
     const nextCursor =
       rows.length > query.limit && last
-        ? encodeCatalogCursor({
+        ? encodeRestaurantsCursor({
             sort,
             key: sort === 'distance' ? (last.distanceM ?? 0) : last.ratingAvg,
             id: last.id,
@@ -98,7 +98,7 @@ export class CatalogService {
     return { items: items.map((row) => toCard(row, hours.get(row.id) ?? [], now)), nextCursor };
   }
 
-  async details(slug: string, query: RestaurantQueryDto): Promise<RestaurantDetails> {
+  async details(slug: string, query: PointQueryDto): Promise<RestaurantDetails> {
     const restaurant = await this.prisma.restaurant.findUnique({
       where: { slug },
       include: {
@@ -183,7 +183,7 @@ export class CatalogService {
   }
 }
 
-function toPoint(query: RestaurantQueryDto): GeoPoint | null {
+function toPoint(query: PointQueryDto): GeoPoint | null {
   return query.lat !== undefined && query.lng !== undefined ? { lat: query.lat, lng: query.lng } : null;
 }
 
@@ -213,7 +213,7 @@ function openNowFilter(now: Date): Prisma.Sql {
         OR (h.weekday = (l.weekday + 5) % 7 + 1 AND l.minute + ${MINUTES_PER_DAY} < h."closesAtMin")))`;
 }
 
-function toCard(row: CardRow, hours: HoursRow[], now: Date): CatalogCard {
+function toCard(row: CardRow, hours: HoursRow[], now: Date): RestaurantCard {
   const hasDistance = row.distanceM !== null;
   return {
     id: row.id,

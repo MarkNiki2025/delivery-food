@@ -1,9 +1,9 @@
 import type { Cuisine } from '@/generated/prisma/client.js';
 import type { HoursRow } from './opening-hours.js';
 
-export type CatalogSort = 'distance' | 'rating';
+export type RestaurantsSort = 'distance' | 'rating';
 
-export type CatalogCard = {
+export type RestaurantCard = {
   id: string;
   slug: string;
   name: string;
@@ -40,7 +40,7 @@ export type MenuItemView = {
 
 export type MenuCategoryView = { id: string; name: string; items: MenuItemView[] };
 
-export type RestaurantDetails = CatalogCard & {
+export type RestaurantDetails = RestaurantCard & {
   description: string | null;
   addressText: string;
   lat: number;

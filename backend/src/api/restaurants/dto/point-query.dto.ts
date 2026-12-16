@@ -1,9 +1,9 @@
 import { Type } from 'class-transformer';
 import { IsNumber, Max, Min, ValidateIf } from 'class-validator';
 
-const hasPoint = (query: RestaurantQueryDto) => query.lat !== undefined || query.lng !== undefined;
+const hasPoint = (query: PointQueryDto) => query.lat !== undefined || query.lng !== undefined;
 
-export class RestaurantQueryDto {
+export class PointQueryDto {
   @ValidateIf(hasPoint)
   @Type(() => Number)
   @IsNumber({ allowNaN: false, allowInfinity: false })
