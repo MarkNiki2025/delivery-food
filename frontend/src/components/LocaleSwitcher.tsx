@@ -21,7 +21,6 @@ export function LocaleSwitcher() {
           size="sm"
           variant={locale === current ? 'secondary' : 'ghost'}
           aria-pressed={locale === current}
-          aria-label={t(`languageNames.${locale}`)}
           disabled={isPending}
           onClick={() => startTransition(() => router.replace(pathname, { locale }))}
         >
