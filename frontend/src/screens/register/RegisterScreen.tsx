@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { AuthSwitchLink } from '@/features/auth/components/AuthSwitchLink';
 import { useRegister } from '@/features/auth/hooks/useRegister';
-import { Link } from '@/i18n/navigation';
 import { toApiError } from '@/shared/api/api-error';
 
 const FIELDS = ['name', 'email', 'password', 'confirmPassword'] as const;
@@ -113,9 +113,7 @@ export function RegisterScreen() {
           </CardTitle>
           <CardDescription>
             {t('haveAccount')}{' '}
-            <Link href="/login" className="text-primary underline-offset-4 hover:underline">
-              {t('login')}
-            </Link>
+            <AuthSwitchLink pathname="/login">{t('login')}</AuthSwitchLink>
           </CardDescription>
         </CardHeader>
         <CardContent>
