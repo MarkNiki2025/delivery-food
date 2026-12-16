@@ -1,5 +1,7 @@
-import { HttpStatus, INestApplication, ValidationError, ValidationPipe } from '@nestjs/common';
+import { resolve } from 'node:path';
+import { HttpStatus, ValidationError, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { Logger } from 'nestjs-pino';
@@ -23,11 +25,16 @@ function flattenValidationErrors(
   return result;
 }
 
-export function configureApp(app: INestApplication): void {
+export function configureApp(app: NestExpressApplication): void {
   const config = app.get(ConfigService);
 
   app.useLogger(app.get(Logger));
   app.use(cookieParser());
+  app.useStaticAssets(resolve(config.getOrThrow<string>('UPLOADS_DIR')), {
+    prefix: '/uploads',
+    index: false,
+    maxAge: '1d',
+  });
   app.enableCors({ origin: config.getOrThrow<string>('FRONTEND_URL'), credentials: true });
   app.useGlobalPipes(
     new ValidationPipe({

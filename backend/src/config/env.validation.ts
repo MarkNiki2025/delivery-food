@@ -43,6 +43,10 @@ class EnvironmentVariables {
   @Min(1)
   AUTH_THROTTLE_LIMIT: number = 10;
 
+  @IsString()
+  @IsNotEmpty()
+  UPLOADS_DIR: string = 'uploads';
+
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL: string = 'info';
 }

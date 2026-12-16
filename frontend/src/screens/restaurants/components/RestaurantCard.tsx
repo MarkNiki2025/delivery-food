@@ -1,6 +1,7 @@
 'use client';
 
 import { StarIcon } from 'lucide-react';
+import Image from 'next/image';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import type { Cuisine, RestaurantCard as RestaurantCardData } from '@/entities/restaurant/restaurant.types';
@@ -58,6 +59,16 @@ export function RestaurantCard({ restaurant }: { restaurant: RestaurantCardData 
           unavailable && 'grayscale',
         )}
       >
+        {restaurant.imageUrl && (
+          <Image
+            src={`${process.env.NEXT_PUBLIC_API_URL}${restaurant.imageUrl}`}
+            alt=""
+            fill
+            unoptimized
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover"
+          />
+        )}
         {restaurant.deliveryFee === 0 && !unavailable && (
           <Badge className="absolute top-2 left-2 bg-emerald-600 text-white">{t('freeDelivery')}</Badge>
         )}
