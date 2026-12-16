@@ -4,12 +4,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { ShoppingBagIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { buttonVariants } from '@/components/ui/button';
 import { quoteQuery } from '@/entities/order/order.queries';
 import { useCartStore } from '@/features/cart/model/cart.store';
+import { PromoRejectedError, useApplyPromo } from '@/features/checkout/hooks/useApplyPromo';
 import { useCreateOrder } from '@/features/checkout/hooks/useCreateOrder';
 import { useQuoteRequest } from '@/features/checkout/hooks/useQuoteRequest';
 import { useDeliveryAddressStore } from '@/features/delivery-address/model/delivery-address.store';
@@ -17,12 +18,20 @@ import { Link } from '@/i18n/navigation';
 import type { CheckoutFormValues } from './checkout.types';
 import { AddressSection } from './components/AddressSection';
 import { OrderSummary } from './components/OrderSummary';
+import { PromoCodeField } from './components/PromoCodeField';
 
 export function CheckoutScreen() {
   const t = useTranslations('checkout');
   const restaurant = useCartStore((state) => state.restaurant);
   const addressLabel = useDeliveryAddressStore((state) => state.address.label);
-  const request = useQuoteRequest();
+  const [promoCode, setPromoCode] = useState<string | null>(null);
+  const request = useQuoteRequest(promoCode);
+  const applyPromo = useApplyPromo(setPromoCode);
+  const promoError = applyPromo.error
+    ? applyPromo.error instanceof PromoRejectedError
+      ? applyPromo.error.code
+      : 'OTHER'
+    : null;
   const quote = useQuery(quoteQuery(request));
   const createOrder = useCreateOrder();
 
@@ -83,6 +92,20 @@ export function CheckoutScreen() {
             onRetry={() => quote.refetch()}
             submitError={createOrder.error}
             submitting={createOrder.isPending}
+            promoField={
+              <PromoCodeField
+                appliedCode={promoCode}
+                error={promoError}
+                applying={applyPromo.isPending}
+                onApply={(code) => {
+                  if (request) applyPromo.mutate({ request, code });
+                }}
+                onRemove={() => {
+                  setPromoCode(null);
+                  applyPromo.reset();
+                }}
+              />
+            }
           />
         </form>
       )}
