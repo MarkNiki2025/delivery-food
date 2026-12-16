@@ -8,7 +8,7 @@ import { CatalogToolbar } from './components/CatalogToolbar';
 import { CuisineChips } from './components/CuisineChips';
 import { RestaurantsGrid } from './components/RestaurantsGrid';
 import { useCatalogFilters } from './hooks/useCatalogFilters';
-import { useDebouncedValue } from './hooks/useDebouncedValue';
+import { useDebouncedValue } from '@/shared/lib/useDebouncedValue';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
