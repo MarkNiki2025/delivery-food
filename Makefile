@@ -3,8 +3,8 @@ COMPOSE_TEST = docker compose -f docker/compose.test.yml
 
 .PHONY: up down logs seed test e2e stripe-secret
 
-up:
-	$(COMPOSE) up --build -d
+up: docker/.env backend/.env
+	$(COMPOSE) up --build -d --renew-anon-volumes
 
 down:
 	$(COMPOSE) down
@@ -15,11 +15,23 @@ logs:
 seed:
 	@echo "seed: coming in task 3"
 
-test:
-	@echo "test: coming in task 2"
+test: backend/node_modules
+	$(COMPOSE_TEST) up -d --wait
+	cd backend && npm test -- --passWithNoTests && npm run test:e2e; \
+	status=$$?; cd .. && $(COMPOSE_TEST) down; exit $$status
 
 e2e:
 	@echo "e2e: coming in task 9"
 
 stripe-secret:
 	@echo "stripe-secret: coming with payments"
+
+docker/.env:
+	cp docker/.env.example docker/.env
+
+backend/.env:
+	cp backend/.env.example backend/.env
+
+backend/node_modules: backend/package-lock.json
+	cd backend && npm ci
+	touch backend/node_modules

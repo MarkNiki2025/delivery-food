@@ -28,6 +28,28 @@ services:
       timeout: 3s
       retries: 10
 
+  backend:
+    build:
+      context: ../backend
+      target: dev
+    env_file:
+      - ../backend/.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-quickbite}:${POSTGRES_PASSWORD:-quickbite}@postgres:5432/${POSTGRES_DB:-quickbite}
+      REDIS_URL: redis://redis:6379
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    volumes:
+      - ../backend:/app
+      - /app/node_modules
+      - uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
 volumes:
   pgdata:
   uploads:
