@@ -19,6 +19,7 @@
   "PROMO_WRONG_RESTAURANT": "The promo code is for another restaurant",
   "PROMO_ALREADY_USED": "You have already used this promo code",
   "PROMO_LIMIT_REACHED": "The promo code usage limit has been reached",
+  "GEOCODER_UNAVAILABLE": "Address search is temporarily unavailable, try later",
   "INTERNAL": "Something went wrong, please try later",
   "NETWORK": "No connection to the server"
 }

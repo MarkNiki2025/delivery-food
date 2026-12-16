@@ -16,5 +16,16 @@
     "adminLive": "Жива карта"
   },
   "comingSoon": "З’явиться на етапі {stage}",
-  "deliveryAddress": "Адреса доставки"
+  "deliveryAddress": "Адреса доставки",
+  "address": {
+    "title": "Адреса доставки",
+    "current": "Зараз: {label}",
+    "close": "Закрити",
+    "placeholder": "Вулиця й номер будинку",
+    "searchLabel": "Пошук адреси",
+    "hint": "Введіть щонайменше {min} символи",
+    "nothingFound": "Нічого не знайдено, уточніть адресу",
+    "results": "Знайдені адреси",
+    "change": "Змінити"
+  }
 }

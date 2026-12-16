@@ -16,5 +16,16 @@
     "adminLive": "Live map"
   },
   "comingSoon": "Coming in stage {stage}",
-  "deliveryAddress": "Delivery address"
+  "deliveryAddress": "Delivery address",
+  "address": {
+    "title": "Delivery address",
+    "current": "Now: {label}",
+    "close": "Close",
+    "placeholder": "Street and house number",
+    "searchLabel": "Search address",
+    "hint": "Type at least {min} characters",
+    "nothingFound": "Nothing found, try a more precise address",
+    "results": "Found addresses",
+    "change": "Change"
+  }
 }
