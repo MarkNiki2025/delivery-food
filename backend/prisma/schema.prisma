@@ -29,6 +29,7 @@ model User {
   refreshTokens    RefreshToken[]
   restaurant       Restaurant?
   promoRedemptions PromoRedemption[]
+  orders           Order[]
 
   @@index([createdAt, id])
 }
@@ -81,6 +82,7 @@ model Restaurant {
   categories        MenuCategory[]
   menuItems         MenuItem[]
   promoCodes        PromoCode[]
+  orders            Order[]
 
   @@index([cuisine])
   @@index([location], map: "Restaurant_location_gist", type: Gist)
@@ -121,6 +123,7 @@ model MenuItem {
   category     MenuCategory  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   optionGroups OptionGroup[]
+  orderItems   OrderItem[]
 
   @@index([categoryId, sortOrder])
   @@index([restaurantId])
@@ -170,6 +173,7 @@ model PromoCode {
   createdAt      DateTime          @default(now())
   restaurant     Restaurant?       @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   redemptions    PromoRedemption[]
+  orders         Order[]
 }
 
 model PromoRedemption {
@@ -180,6 +184,81 @@ model PromoRedemption {
   createdAt   DateTime  @default(now())
   promoCode   PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Cascade)
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@unique([promoCodeId, userId])
+}
+
+enum OrderStatus {
+  CREATED
+  PAID
+  ACCEPTED
+  PREPARING
+  READY
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+  REJECTED
+}
+
+model Order {
+  id               String               @id @default(uuid())
+  number           Int                  @unique @default(autoincrement())
+  clientId         String
+  restaurantId     String
+  status           OrderStatus          @default(CREATED)
+  addressText      String
+  addressApartment String?
+  addressComment   String?
+  lat              Float
+  lng              Float
+  distanceM        Int
+  subtotal         Int
+  deliveryFee      Int
+  discount         Int
+  total            Int
+  promoCodeId      String?
+  idempotencyKey   String
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  client           User                 @relation(fields: [clientId], references: [id])
+  restaurant       Restaurant           @relation(fields: [restaurantId], references: [id])
+  promoCode        PromoCode?           @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  items            OrderItem[]
+  history          OrderStatusHistory[]
+  promoRedemption  PromoRedemption?
+
+  @@unique([clientId, idempotencyKey])
+  @@index([clientId, createdAt, id])
+  @@index([restaurantId, status])
+}
+
+model OrderItem {
+  id         String    @id @default(uuid())
+  orderId    String
+  menuItemId String?
+  name       String
+  unitPrice  Int
+  quantity   Int
+  options    Json
+  lineTotal  Int
+  sortOrder  Int
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem   MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}
+
+model OrderStatusHistory {
+  id        BigInt       @id @default(autoincrement())
+  orderId   String
+  from      OrderStatus?
+  to        OrderStatus
+  actorId   String?
+  actorRole Role?
+  reason    String?
+  createdAt DateTime     @default(now())
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, id])
 }
