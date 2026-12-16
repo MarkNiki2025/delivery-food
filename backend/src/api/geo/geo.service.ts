@@ -48,7 +48,7 @@ export class GeoService {
   private async cached(key: string, path: string): Promise<GeoResult> {
     const hit = await this.cache.get(key);
     if (hit) return JSON.parse(hit) as GeoResult;
-    const result = { items: (await this.photon(path)).map(toItem) };
+    const result = { items: unique((await this.photon(path)).map(toItem)) };
     await this.cache.set(key, JSON.stringify(result));
     return result;
   }
@@ -70,4 +70,14 @@ function toItem({ geometry, properties }: PhotonFeature): GeoItem {
   const parts = [properties.name, street, properties.city].filter((part): part is string => Boolean(part));
   const [lng, lat] = geometry.coordinates;
   return { label: [...new Set(parts)].join(', '), lat, lng };
+}
+
+function unique(items: GeoItem[]): GeoItem[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const key = `${item.label}|${item.lat}|${item.lng}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
