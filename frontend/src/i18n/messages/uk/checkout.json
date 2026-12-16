@@ -1,0 +1,14 @@
+{
+  "title": "Оформлення замовлення",
+  "addressTitle": "Адреса доставки",
+  "apartment": "Квартира",
+  "comment": "Коментар кур’єру",
+  "commentPlaceholder": "Код домофона, поверх",
+  "summaryTitle": "Підсумок",
+  "dishes": "Страви",
+  "delivery": "Доставка",
+  "calculatedLater": "розрахуємо далі",
+  "placeOrder": "Оформити замовлення",
+  "emptyCart": "Кошик порожній — нічого оформлювати",
+  "toRestaurants": "До закладів"
+}

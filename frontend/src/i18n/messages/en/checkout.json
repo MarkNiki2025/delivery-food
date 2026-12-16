@@ -1,0 +1,14 @@
+{
+  "title": "Checkout",
+  "addressTitle": "Delivery address",
+  "apartment": "Apartment",
+  "comment": "Note for the courier",
+  "commentPlaceholder": "Door code, floor",
+  "summaryTitle": "Summary",
+  "dishes": "Dishes",
+  "delivery": "Delivery",
+  "calculatedLater": "calculated next",
+  "placeOrder": "Place order",
+  "emptyCart": "Your cart is empty — nothing to check out",
+  "toRestaurants": "To restaurants"
+}

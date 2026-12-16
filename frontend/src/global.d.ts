@@ -1,6 +1,7 @@
 import type auth from './i18n/messages/uk/auth.json';
 import type cart from './i18n/messages/uk/cart.json';
 import type catalog from './i18n/messages/uk/catalog.json';
+import type checkout from './i18n/messages/uk/checkout.json';
 import type common from './i18n/messages/uk/common.json';
 import type errors from './i18n/messages/uk/errors.json';
 import type restaurant from './i18n/messages/uk/restaurant.json';
@@ -16,6 +17,7 @@ declare module 'next-intl' {
       catalog: typeof catalog;
       restaurant: typeof restaurant;
       cart: typeof cart;
+      checkout: typeof checkout;
     };
   }
 }

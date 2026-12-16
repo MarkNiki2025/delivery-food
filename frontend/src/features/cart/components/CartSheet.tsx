@@ -108,9 +108,9 @@ export function CartSheet() {
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">{t('subtotalHint')}</p>
-              <Button size="lg" disabled>
+              <Link href="/checkout" onClick={() => setOpen(false)} className={buttonVariants({ size: 'lg' })}>
                 {t('checkout')}
-              </Button>
+              </Link>
             </SheetFooter>
           </>
         )}
