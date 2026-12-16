@@ -17,6 +17,7 @@ test('cuisine filter is stored in the url and survives reload', async ({ page })
 
 test('search with no matches offers to reset filters', async ({ page }) => {
   await page.goto('/restaurants');
+  await expect(page.getByRole('heading', { name: 'Napoli Pizza' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Пошук страви чи закладу' }).fill('zzzz');
   await expect(page.getByText('Нічого не знайдено')).toBeVisible();
   await page.getByRole('button', { name: 'Скинути фільтри' }).click();
