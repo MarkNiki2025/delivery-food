@@ -49,7 +49,7 @@ export function RestaurantCard({ restaurant }: { restaurant: RestaurantCardData 
 
   return (
     <Link
-      href={`/r/${restaurant.slug}`}
+      href={`/restaurants/${restaurant.slug}`}
       className="group flex flex-col overflow-hidden rounded-2xl border bg-card outline-none transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <div

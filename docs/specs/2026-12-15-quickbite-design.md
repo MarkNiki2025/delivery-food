@@ -277,7 +277,7 @@ Makefile: `up`, `down`, `logs`, `seed`, `simulate`, `test`, `e2e`.
 app/[locale]/
 ├── layout.tsx
 ├── restaurants/page.tsx          публічно
-├── r/[slug]/page.tsx             публічно
+├── restaurants/[slug]/page.tsx   публічно
 ├── (guest)/                      лише для незалогінених
 │   ├── login/page.tsx
 │   └── register/page.tsx         реєстрація лише клієнтів

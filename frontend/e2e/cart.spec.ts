@@ -11,7 +11,7 @@ test('cart button opens and closes the side panel', async ({ page }) => {
 });
 
 test('dish without options goes straight to the cart and survives reload', async ({ page }) => {
-  await page.goto('/r/napoli-pizza');
+  await page.goto('/restaurants/napoli-pizza');
   await page.getByRole('button', { name: 'Додати «Cola 0.5» у кошик' }).click();
   await expect(page.getByText('«Cola 0.5» додано в кошик')).toBeVisible();
   await page.reload();
@@ -19,7 +19,7 @@ test('dish without options goes straight to the cart and survives reload', async
 });
 
 test('dish with options is configured in a dialog', async ({ page }) => {
-  await page.goto('/r/napoli-pizza');
+  await page.goto('/restaurants/napoli-pizza');
   await page.getByRole('button', { name: 'Обрати опції для «Маргарита»' }).click();
   const dialog = page.getByRole('dialog', { name: 'Маргарита' });
   await expect(page).toHaveURL(/\?item=/);
@@ -29,14 +29,14 @@ test('dish with options is configured in a dialog', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Більше' }).click();
   await dialog.getByRole('button', { name: 'Додати · 618 ₴' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page).toHaveURL('/r/napoli-pizza');
+  await expect(page).toHaveURL('/restaurants/napoli-pizza');
   await expect(page.getByText('2 страви у кошику')).toBeAttached();
 });
 
 test('adding from another restaurant asks to start a new cart', async ({ page }) => {
-  await page.goto('/r/napoli-pizza');
+  await page.goto('/restaurants/napoli-pizza');
   await page.getByRole('button', { name: 'Додати «Cola 0.5» у кошик' }).click();
-  await page.goto('/r/sakura');
+  await page.goto('/restaurants/sakura');
   await page.getByRole('button', { name: 'Додати «Філадельфія» у кошик' }).click();
   const dialog = page.getByRole('dialog', { name: 'Почати новий кошик?' });
   await expect(dialog).toContainText('Napoli Pizza');
@@ -46,7 +46,7 @@ test('adding from another restaurant asks to start a new cart', async ({ page })
 });
 
 test('cart panel lists dishes and updates the dishes sum', async ({ page }) => {
-  await page.goto('/r/napoli-pizza');
+  await page.goto('/restaurants/napoli-pizza');
   await page.getByRole('button', { name: 'Додати «Cola 0.5» у кошик' }).click();
   await page.getByRole('button', { name: 'Додати «Тірамісу» у кошик' }).click();
   await page.getByRole('button', { name: /^Кошик/ }).click();
