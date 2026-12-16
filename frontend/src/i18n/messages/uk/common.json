@@ -1,0 +1,11 @@
+{
+  "appName": "QuickBite",
+  "dishes": "{count, plural, one {# страва} few {# страви} many {# страв} other {# страви}}",
+  "theme": {
+    "label": "Тема",
+    "light": "Світла",
+    "dark": "Темна",
+    "system": "Системна"
+  },
+  "language": "Мова"
+}

@@ -1,0 +1,11 @@
+{
+  "appName": "QuickBite",
+  "dishes": "{count, plural, one {# dish} other {# dishes}}",
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": "Language"
+}

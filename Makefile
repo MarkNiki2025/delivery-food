@@ -3,7 +3,7 @@ COMPOSE_TEST = docker compose -f docker/compose.test.yml
 
 .PHONY: up down logs seed test e2e stripe-secret
 
-up: docker/.env backend/.env
+up: docker/.env backend/.env frontend/.env
 	$(COMPOSE) up --build -d --renew-anon-volumes
 
 down:
@@ -31,6 +31,9 @@ docker/.env:
 
 backend/.env:
 	cp backend/.env.example backend/.env
+
+frontend/.env:
+	cp frontend/.env.example frontend/.env
 
 backend/node_modules: backend/package-lock.json
 	cd backend && npm ci

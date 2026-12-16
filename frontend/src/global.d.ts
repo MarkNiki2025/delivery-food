@@ -1,0 +1,11 @@
+import type auth from './i18n/messages/uk/auth.json';
+import type common from './i18n/messages/uk/common.json';
+import type errors from './i18n/messages/uk/errors.json';
+import type { routing } from './i18n/routing';
+
+declare module 'next-intl' {
+  interface AppConfig {
+    Locale: (typeof routing.locales)[number];
+    Messages: { common: typeof common; auth: typeof auth; errors: typeof errors };
+  }
+}

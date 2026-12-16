@@ -1,0 +1,12 @@
+{
+  "VALIDATION_FAILED": "Please check the highlighted fields",
+  "UNAUTHORIZED": "Please log in",
+  "FORBIDDEN": "Access denied",
+  "NOT_FOUND": "Not found",
+  "EMAIL_TAKEN": "This email is already registered",
+  "INVALID_CREDENTIALS": "Wrong email or password",
+  "INVALID_REFRESH_TOKEN": "Your session has ended, please log in again",
+  "RATE_LIMITED": "Too many attempts, try again in a minute",
+  "INTERNAL": "Something went wrong, please try later",
+  "NETWORK": "No connection to the server"
+}
