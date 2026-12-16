@@ -1,3 +1,4 @@
+import type { OrderStatus } from '@/generated/prisma/client.js';
 import type { PromoError } from '@/api/promo-codes/promo-rules.js';
 
 export type CartLineInput = { menuItemId: string; quantity: number; optionIds: string[] };
@@ -27,4 +28,31 @@ export type Quote = {
   total: number;
   etaMinutes: number;
   promo: QuotePromo | null;
+};
+
+export type OrderItemView = {
+  name: string;
+  unitPrice: number;
+  quantity: number;
+  options: { name: string; priceDelta: number }[];
+  lineTotal: number;
+};
+
+export type OrderView = {
+  id: string;
+  number: number;
+  status: OrderStatus;
+  restaurantId: string;
+  addressText: string;
+  addressApartment: string | null;
+  addressComment: string | null;
+  lat: number;
+  lng: number;
+  distanceM: number;
+  subtotal: number;
+  deliveryFee: number;
+  discount: number;
+  total: number;
+  items: OrderItemView[];
+  createdAt: Date;
 };

@@ -1,0 +1,140 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import type { AuthUser } from '@/api/auth/auth.types.js';
+import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
+import type { PromoError } from '@/api/promo-codes/promo-rules.js';
+import { AppException } from '@/common/errors/app.exception.js';
+import { Prisma } from '@/generated/prisma/client.js';
+import { PrismaService } from '@/infra/prisma/prisma.service.js';
+import { CreateOrderDto } from './dto/create-order.dto.js';
+import type { OrderItemView, OrderView } from './orders.types.js';
+import { PricingService } from './pricing.service.js';
+
+const ORDER_WITH_ITEMS = { items: { orderBy: { sortOrder: 'asc' } } } satisfies Prisma.OrderInclude;
+
+type OrderWithItems = Prisma.OrderGetPayload<{ include: typeof ORDER_WITH_ITEMS }>;
+
+const PROMO_CONFLICTS: PromoError[] = ['PROMO_ALREADY_USED', 'PROMO_LIMIT_REACHED'];
+
+@Injectable()
+export class OrdersService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly pricing: PricingService,
+    private readonly promoCodes: PromoCodesService,
+  ) {}
+
+  async create(user: AuthUser, key: string, dto: CreateOrderDto): Promise<{ order: OrderView; created: boolean }> {
+    const existing = await this.findByKey(user.id, key);
+    if (existing) return { order: existing, created: false };
+    try {
+      const order = await this.prisma.$transaction((tx) => this.createInTransaction(tx, user, key, dto));
+      return { order: toView(order), created: true };
+    } catch (error) {
+      const winner = await this.findByKey(user.id, key);
+      if (winner) return { order: winner, created: false };
+      throw error;
+    }
+  }
+
+  async findVisible(user: AuthUser, id: string): Promise<OrderView> {
+    const visibleTo: Record<AuthUser['role'], Prisma.OrderWhereInput | null> = {
+      CLIENT: { clientId: user.id },
+      RESTAURANT: { restaurant: { ownerId: user.id } },
+      ADMIN: {},
+      COURIER: null,
+    };
+    const scope = visibleTo[user.role];
+    const order = scope && (await this.prisma.order.findFirst({ where: { id, ...scope }, include: ORDER_WITH_ITEMS }));
+    if (!order) throw new AppException('NOT_FOUND', HttpStatus.NOT_FOUND);
+    return toView(order);
+  }
+
+  private async findByKey(clientId: string, idempotencyKey: string): Promise<OrderView | null> {
+    const order = await this.prisma.order.findUnique({
+      where: { clientId_idempotencyKey: { clientId, idempotencyKey } },
+      include: ORDER_WITH_ITEMS,
+    });
+    return order && toView(order);
+  }
+
+  private async createInTransaction(
+    tx: Prisma.TransactionClient,
+    user: AuthUser,
+    key: string,
+    dto: CreateOrderDto,
+  ): Promise<OrderWithItems> {
+    const quote = await this.pricing.quote(user.id, dto, tx);
+    if (quote.promo && !quote.promo.applied) {
+      const status = PROMO_CONFLICTS.includes(quote.promo.error) ? HttpStatus.CONFLICT : HttpStatus.UNPROCESSABLE_ENTITY;
+      throw new AppException(quote.promo.error, status);
+    }
+    const promoCode = quote.promo
+      ? await tx.promoCode.findUniqueOrThrow({ where: { code: quote.promo.code }, select: { id: true } })
+      : null;
+
+    const order = await tx.order.create({
+      data: {
+        clientId: user.id,
+        restaurantId: quote.restaurantId,
+        idempotencyKey: key,
+        addressText: dto.addressText,
+        addressApartment: dto.addressApartment,
+        addressComment: dto.addressComment,
+        lat: dto.location.lat,
+        lng: dto.location.lng,
+        distanceM: quote.distanceM,
+        subtotal: quote.subtotal,
+        deliveryFee: quote.deliveryFee,
+        discount: quote.discount,
+        total: quote.total,
+        promoCodeId: promoCode?.id,
+        items: {
+          create: quote.lines.map((line, index) => ({
+            menuItemId: line.menuItemId,
+            name: line.name,
+            unitPrice: line.unitPrice,
+            quantity: line.quantity,
+            options: line.options.map((option) => ({ name: option.name, priceDelta: option.priceDelta })),
+            lineTotal: line.lineTotal,
+            sortOrder: index,
+          })),
+        },
+        history: { create: { from: null, to: 'CREATED', actorId: user.id, actorRole: user.role } },
+      },
+      include: ORDER_WITH_ITEMS,
+    });
+    if (promoCode) {
+      await this.promoCodes.redeem(tx, { promoCodeId: promoCode.id, userId: user.id, orderId: order.id });
+    }
+    return order;
+  }
+}
+
+function toView(order: OrderWithItems): OrderView {
+  return {
+    id: order.id,
+    number: order.number,
+    status: order.status,
+    restaurantId: order.restaurantId,
+    addressText: order.addressText,
+    addressApartment: order.addressApartment,
+    addressComment: order.addressComment,
+    lat: order.lat,
+    lng: order.lng,
+    distanceM: order.distanceM,
+    subtotal: order.subtotal,
+    deliveryFee: order.deliveryFee,
+    discount: order.discount,
+    total: order.total,
+    items: order.items.map(
+      (item): OrderItemView => ({
+        name: item.name,
+        unitPrice: item.unitPrice,
+        quantity: item.quantity,
+        options: item.options as OrderItemView['options'],
+        lineTotal: item.lineTotal,
+      }),
+    ),
+    createdAt: order.createdAt,
+  };
+}

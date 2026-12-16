@@ -161,11 +161,12 @@ describe('order quote', () => {
   });
 
   it('reports a promo this client already used', async () => {
-    const olena = await ctx.prisma.user.findUniqueOrThrow({ where: { email: 'olena@quickbite.test' } });
-    const promo = await ctx.prisma.promoCode.findUniqueOrThrow({ where: { code: 'PIZZA10' } });
-    await ctx.prisma.promoRedemption.create({
-      data: { promoCodeId: promo.id, userId: olena.id, orderId: randomUUID() },
-    });
+    await http()
+      .post('/orders')
+      .set(as('olena'))
+      .set('Idempotency-Key', randomUUID())
+      .send(napoliCart({ promoCode: 'PIZZA10', addressText: 'Хрещатик, 22' }))
+      .expect(201);
     const res = await http()
       .post('/orders/quote')
       .set(as('olena'))
