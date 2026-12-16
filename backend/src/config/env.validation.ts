@@ -1,5 +1,5 @@
 import { plainToInstance } from 'class-transformer';
-import { IsIn, IsInt, IsNotEmpty, IsString, IsUrl, Max, Min, validateSync } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsString, IsUrl, Matches, Max, Min, validateSync } from 'class-validator';
 
 class EnvironmentVariables {
   @IsIn(['development', 'production', 'test'])
@@ -49,6 +49,12 @@ class EnvironmentVariables {
 
   @IsUrl({ require_tld: false })
   PHOTON_URL: string = 'https://photon.komoot.io';
+
+  @Matches(/^sk_test_\w+$/, { message: 'STRIPE_SECRET_KEY must be a test-mode key (sk_test_...)' })
+  STRIPE_SECRET_KEY: string;
+
+  @Matches(/^whsec_\w+$/, { message: 'STRIPE_WEBHOOK_SECRET must look like whsec_...' })
+  STRIPE_WEBHOOK_SECRET: string;
 
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL: string = 'info';

@@ -74,7 +74,7 @@ export function CartSheet() {
                       name: restaurant.name,
                       link: (chunks) => (
                         <Link
-                          href={`/r/${restaurant.slug}`}
+                          href={`/restaurants/${restaurant.slug}`}
                           onClick={() => setOpen(false)}
                           className="font-medium text-foreground underline-offset-4 hover:underline"
                         >

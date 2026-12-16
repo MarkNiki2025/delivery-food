@@ -16,7 +16,7 @@ test.beforeAll(() => {
 
 test('cart checkout button opens the checkout page with cart contents', async ({ page }) => {
   await loginAsClient(page);
-  await page.goto('/r/napoli-pizza');
+  await page.goto('/restaurants/napoli-pizza');
   await page.getByRole('button', { name: 'Додати «Cola 0.5» у кошик' }).click();
   await page.getByRole('button', { name: /^Кошик/ }).click();
   await page.getByRole('link', { name: 'Оформити замовлення' }).click();
@@ -37,7 +37,7 @@ test('checkout with an empty cart points back to restaurants', async ({ page }) 
 
 test('server calculates the order and placing it opens the order page', async ({ page }) => {
   await loginAsClient(page);
-  await page.goto('/r/napoli-pizza');
+  await page.goto('/restaurants/napoli-pizza');
   await page.getByRole('button', { name: 'Додати «Cola 0.5» у кошик' }).click();
   await page.goto('/checkout');
   const summary = page.getByRole('region', { name: 'Підсумок' });
@@ -55,7 +55,7 @@ test('server calculates the order and placing it opens the order page', async ({
 
 test('restaurant outside the delivery zone blocks checkout', async ({ page }) => {
   await loginAsClient(page);
-  await page.goto('/r/taco-loco');
+  await page.goto('/restaurants/taco-loco');
   await page.getByRole('button', { name: 'Додати «Тако з куркою» у кошик' }).click();
   await page.goto('/checkout');
   await expect(page.getByRole('region', { name: 'Підсумок' }).getByRole('alert')).toContainText(
