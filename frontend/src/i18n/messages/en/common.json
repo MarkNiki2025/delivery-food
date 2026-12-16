@@ -8,11 +8,6 @@
     "system": "System"
   },
   "language": "Language",
-  "languageNames": {
-    "uk": "Українська",
-    "en": "English"
-  },
-  "account": "Account",
   "pages": {
     "restaurants": "Restaurants",
     "orders": "My orders",

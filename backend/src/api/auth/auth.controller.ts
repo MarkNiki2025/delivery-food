@@ -11,7 +11,6 @@ import { RegisterDto } from './dto/register.dto.js';
 import { REFRESH_COOKIE, TokensService } from './tokens.service.js';
 
 @ApiTags('auth')
-@StrictThrottle()
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -20,12 +19,14 @@ export class AuthController {
   ) {}
 
   @Public()
+  @StrictThrottle()
   @Post('register')
   async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) res: Response): Promise<AuthResponse> {
     return this.respond(res, await this.auth.register(dto));
   }
 
   @Public()
+  @StrictThrottle()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response): Promise<AuthResponse> {

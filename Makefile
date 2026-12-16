@@ -20,8 +20,8 @@ test: backend/node_modules
 	cd backend && npm test -- --passWithNoTests && npm run test:e2e; \
 	status=$$?; cd .. && $(COMPOSE_TEST) down; exit $$status
 
-e2e:
-	@echo "e2e: coming in task 9"
+e2e: frontend/node_modules
+	cd frontend && SEED_PASSWORD="$$(grep '^SEED_PASSWORD=' ../backend/.env | cut -d= -f2-)" npx playwright test
 
 stripe-secret:
 	@echo "stripe-secret: coming with payments"
@@ -34,6 +34,9 @@ backend/.env:
 
 frontend/.env:
 	cp frontend/.env.example frontend/.env
+
+frontend/node_modules: frontend/package-lock.json
+	cd frontend && npm ci && touch node_modules
 
 backend/node_modules: backend/package-lock.json
 	cd backend && npm ci

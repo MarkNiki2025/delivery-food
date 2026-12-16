@@ -26,4 +26,11 @@ describe('auth rate limit', () => {
     const blocked = await send().expect(429);
     expect(blocked.body.code).toBe('RATE_LIMITED');
   });
+
+  it('does not apply the strict limit to session refresh', async () => {
+    await ctx.app.get(RedisService).client.flushdb();
+    for (let i = 0; i < 15; i++) {
+      expect((await request(ctx.app.getHttpServer()).post('/auth/refresh')).status).toBe(401);
+    }
+  });
 });

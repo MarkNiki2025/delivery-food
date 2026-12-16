@@ -8,11 +8,6 @@
     "system": "Системна"
   },
   "language": "Мова",
-  "languageNames": {
-    "uk": "Українська",
-    "en": "English"
-  },
-  "account": "Акаунт",
   "pages": {
     "restaurants": "Заклади",
     "orders": "Мої замовлення",

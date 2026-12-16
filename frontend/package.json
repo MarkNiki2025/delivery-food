@@ -30,6 +30,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@tanstack/react-query-devtools": "^5.108.7",
     "@types/node": "^20",
