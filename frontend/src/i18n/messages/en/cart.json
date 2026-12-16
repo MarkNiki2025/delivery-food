@@ -4,5 +4,11 @@
   "close": "Close cart",
   "empty": "Your cart is empty",
   "emptyHint": "Add dishes from a restaurant menu",
-  "checkout": "Checkout"
+  "checkout": "Checkout",
+  "itemsCount": "{count, plural, one {# item} other {# items}} in cart",
+  "added": "“{name}” added to cart",
+  "replaceTitle": "Start a new cart?",
+  "replaceDescription": "Your cart already has dishes from “{name}”. An order can come from one restaurant only, so the current cart will be cleared.",
+  "replaceCancel": "Keep",
+  "replaceConfirm": "Start new"
 }

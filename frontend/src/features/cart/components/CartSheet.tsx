@@ -2,6 +2,7 @@
 
 import { ShoppingBagIcon, XIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Sheet,
@@ -14,10 +15,16 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useAuthStore } from '@/features/auth/model/auth.store';
+import { selectItemsCount, useCartStore } from '../model/cart.store';
 
 export function CartSheet() {
   const t = useTranslations('cart');
   const role = useAuthStore((state) => state.user?.role);
+  const count = useCartStore(selectItemsCount);
+
+  useEffect(() => {
+    void useCartStore.persist.rehydrate();
+  }, []);
 
   if (role && role !== 'CLIENT') return null;
 
@@ -26,6 +33,12 @@ export function CartSheet() {
       <SheetTrigger className={buttonVariants({ variant: 'outline', size: 'sm', className: 'rounded-full' })}>
         <ShoppingBagIcon aria-hidden />
         <span className="sr-only sm:not-sr-only">{t('open')}</span>
+        {count > 0 && (
+          <span className="rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+            <span aria-hidden>{count}</span>
+            <span className="sr-only">{t('itemsCount', { count })}</span>
+          </span>
+        )}
       </SheetTrigger>
       <SheetContent side="right" showCloseButton={false} className="w-full sm:max-w-md">
         <SheetHeader className="flex-row items-center justify-between border-b">
