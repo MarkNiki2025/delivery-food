@@ -6,6 +6,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from '@/api/auth/auth.module.js';
 import { HealthModule } from '@/api/health/health.module.js';
+import { OrdersModule } from '@/api/orders/orders.module.js';
 import { RestaurantCabinetModule } from '@/api/restaurant-cabinet/restaurant-cabinet.module.js';
 import { RestaurantsModule } from '@/api/restaurants/restaurants.module.js';
 import { UsersModule } from '@/api/users/users.module.js';
@@ -68,6 +69,7 @@ const reflector = new Reflector();
     UsersModule,
     RestaurantsModule,
     RestaurantCabinetModule,
+    OrdersModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
