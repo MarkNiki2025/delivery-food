@@ -7,5 +7,18 @@
     "dark": "Темна",
     "system": "Системна"
   },
-  "language": "Мова"
+  "language": "Мова",
+  "languageNames": {
+    "uk": "Українська",
+    "en": "English"
+  },
+  "account": "Акаунт",
+  "pages": {
+    "restaurants": "Заклади",
+    "orders": "Мої замовлення",
+    "restaurantOrders": "Замовлення закладу",
+    "courier": "Кабінет кур’єра",
+    "adminLive": "Жива карта"
+  },
+  "comingSoon": "З’явиться на етапі {stage}"
 }

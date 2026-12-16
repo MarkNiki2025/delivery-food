@@ -7,5 +7,18 @@
     "dark": "Dark",
     "system": "System"
   },
-  "language": "Language"
+  "language": "Language",
+  "languageNames": {
+    "uk": "Українська",
+    "en": "English"
+  },
+  "account": "Account",
+  "pages": {
+    "restaurants": "Restaurants",
+    "orders": "My orders",
+    "restaurantOrders": "Restaurant orders",
+    "courier": "Courier dashboard",
+    "adminLive": "Live map"
+  },
+  "comingSoon": "Coming in stage {stage}"
 }
