@@ -49,3 +49,28 @@ test('english choice is remembered', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/en\//);
 });
+
+test('guest who opens checkout returns there after login', async ({ page }) => {
+  await page.goto('/checkout');
+  await expect(page).toHaveURL('/login?redirect=%2Fcheckout');
+  await page.getByLabel('Email').fill('olena@quickbite.test');
+  await page.getByLabel('Пароль').fill(SEED_PASSWORD);
+  await page.getByRole('button', { name: 'Увійти' }).click();
+  await expect(page).toHaveURL('/checkout');
+});
+
+test('redirect to another site is ignored after login', async ({ page }) => {
+  await page.goto('/login?redirect=' + encodeURIComponent('/\\example.com'));
+  await page.getByLabel('Email').fill('olena@quickbite.test');
+  await page.getByLabel('Пароль').fill(SEED_PASSWORD);
+  await page.getByRole('button', { name: 'Увійти' }).click();
+  await expect(page).toHaveURL('http://localhost:3000/restaurants');
+});
+
+test('switching between login and register keeps the redirect', async ({ page }) => {
+  await page.goto('/login?redirect=%2Fcheckout');
+  await page.getByRole('main').getByRole('link', { name: 'Зареєструватися' }).click();
+  await expect(page).toHaveURL('/register?redirect=%2Fcheckout');
+  await page.getByRole('main').getByRole('link', { name: 'Увійти' }).click();
+  await expect(page).toHaveURL('/login?redirect=%2Fcheckout');
+});

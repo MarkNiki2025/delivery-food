@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { AuthSwitchLink } from '@/features/auth/components/AuthSwitchLink';
 import { useLogin } from '@/features/auth/hooks/useLogin';
-import { Link } from '@/i18n/navigation';
 import { toApiError } from '@/shared/api/api-error';
 
 export function LoginScreen() {
@@ -44,9 +44,7 @@ export function LoginScreen() {
           </CardTitle>
           <CardDescription>
             {t('noAccount')}{' '}
-            <Link href="/register" className="text-primary underline-offset-4 hover:underline">
-              {t('register')}
-            </Link>
+            <AuthSwitchLink pathname="/register">{t('register')}</AuthSwitchLink>
           </CardDescription>
         </CardHeader>
         <CardContent>

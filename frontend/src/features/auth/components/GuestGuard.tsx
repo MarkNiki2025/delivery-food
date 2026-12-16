@@ -11,7 +11,10 @@ export function GuestGuard({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (status !== 'authenticated' || !user) return;
-    const redirect = safeRedirectPath(new URLSearchParams(window.location.search).get('redirect'));
+    const redirect = safeRedirectPath(
+      new URLSearchParams(window.location.search).get('redirect'),
+      window.location.origin,
+    );
     router.replace(redirect ?? roleHomePath(user.role));
   }, [status, user, router]);
 
