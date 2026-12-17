@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { orderPaymentQuery } from '@/entities/order/order.queries';
 import { toApiError } from '@/shared/api/api-error';
 import { getStripe } from '@/shared/lib/stripe';
-import { useMoney } from '@/screens/restaurant/hooks/useMoney';
+import { useMoney } from '@/features/currency/hooks/useMoney';
 import { STRIPE_FONTS, useStripeAppearance } from '../hooks/useStripeAppearance';
 
 type PaymentPanelProps = { orderId: string; amount: number; onPaid: () => void };

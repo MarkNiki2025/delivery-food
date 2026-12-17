@@ -1,25 +1,18 @@
 'use client';
 
 import { MinusIcon, PlusIcon, Trash2Icon } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { useMoney } from '@/features/currency/hooks/useMoney';
 import type { CartLine } from '../cart.types';
 import { MAX_QUANTITY, useCartStore } from '../model/cart.store';
 
-const KOPECKS_IN_HRYVNIA = 100;
-
 export function CartLineRow({ line }: { line: CartLine }) {
   const t = useTranslations('cart');
-  const format = useFormatter();
+  const money = useMoney();
   const setQuantity = useCartStore((state) => state.setQuantity);
   const removeLine = useCartStore((state) => state.removeLine);
-  const total = format.number((line.unitPrice * line.quantity) / KOPECKS_IN_HRYVNIA, {
-    style: 'currency',
-    currency: 'UAH',
-    currencyDisplay: 'narrowSymbol',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
+  const total = money(line.unitPrice * line.quantity);
 
   return (
     <li className="flex flex-col gap-2 border-b py-3 last:border-b-0">

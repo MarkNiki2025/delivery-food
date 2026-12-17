@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import type { RestaurantDetails } from '@/entities/restaurant/restaurant.types';
-import { useMoney } from '../hooks/useMoney';
+import { useMoney } from '@/features/currency/hooks/useMoney';
 
 const METERS_IN_KM = 1000;
 

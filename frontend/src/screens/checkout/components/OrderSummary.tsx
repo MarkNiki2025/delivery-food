@@ -4,10 +4,10 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useMoney } from '@/features/currency/hooks/useMoney';
 import type { Quote } from '@/entities/order/order.types';
 import { toApiError } from '@/shared/api/api-error';
 
-const KOPECKS_IN_HRYVNIA = 100;
 const METERS_IN_KM = 1000;
 
 type OrderSummaryProps = {
@@ -34,14 +34,7 @@ export function OrderSummary({
   const t = useTranslations('checkout');
   const tErrors = useTranslations('errors');
   const format = useFormatter();
-  const money = (kopecks: number) =>
-    format.number(kopecks / KOPECKS_IN_HRYVNIA, {
-      style: 'currency',
-      currency: 'UAH',
-      currencyDisplay: 'narrowSymbol',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    });
+  const money = useMoney();
   const quoteFailure = quoteError ? toApiError(quoteError) : null;
   const submitFailure = submitError ? toApiError(submitError) : null;
   const promoInvalid = quote?.promo?.applied === false;

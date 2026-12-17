@@ -1,7 +1,7 @@
 'use client';
 
 import { ShoppingBagIcon, XIcon } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -15,16 +15,15 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useAuthStore } from '@/features/auth/model/auth.store';
+import { useMoney } from '@/features/currency/hooks/useMoney';
 import { Link } from '@/i18n/navigation';
 import { selectItemsCount, selectSubtotal, useCartStore } from '../model/cart.store';
 import { CartLineRow } from './CartLineRow';
 
-const KOPECKS_IN_HRYVNIA = 100;
-
 export function CartSheet() {
   const t = useTranslations('cart');
   const role = useAuthStore((state) => state.user?.role);
-  const format = useFormatter();
+  const money = useMoney();
   const [open, setOpen] = useState(false);
   const count = useCartStore(selectItemsCount);
   const subtotal = useCartStore(selectSubtotal);
@@ -98,13 +97,7 @@ export function CartSheet() {
               <div className="flex items-center justify-between font-semibold">
                 <span>{t('subtotal')}</span>
                 <span>
-                  {format.number(subtotal / KOPECKS_IN_HRYVNIA, {
-                    style: 'currency',
-                    currency: 'UAH',
-                    currencyDisplay: 'narrowSymbol',
-                    minimumFractionDigits: 0,
-                    maximumFractionDigits: 2,
-                  })}
+                  {money(subtotal)}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">{t('subtotalHint')}</p>
