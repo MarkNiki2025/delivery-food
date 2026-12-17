@@ -22,7 +22,7 @@ test.afterAll(async () => {
 
 async function openCheckoutWith(withPizza: boolean) {
   await page.evaluate(() => localStorage.removeItem('quickbite-cart'));
-  await page.goto('/r/napoli-pizza');
+  await page.goto('/restaurants/napoli-pizza');
   await page.getByRole('button', { name: 'Додати «Cola 0.5» у кошик' }).click();
   if (withPizza) {
     await page.getByRole('button', { name: 'Обрати опції для «Маргарита»' }).click();
