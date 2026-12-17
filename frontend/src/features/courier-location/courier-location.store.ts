@@ -4,10 +4,10 @@ import type { Point } from '@/entities/courier/courier.types';
 type CourierLocationState = {
   position: Point | null;
   lastSentAt: number | null;
-  error: 'DENIED' | 'UNAVAILABLE' | null;
+  error: 'DENIED' | 'UNAVAILABLE' | 'SEND_FAILED' | null;
   setPosition: (position: Point) => void;
   setSent: (at: number) => void;
-  setError: (error: 'DENIED' | 'UNAVAILABLE' | null) => void;
+  setError: (error: 'DENIED' | 'UNAVAILABLE' | 'SEND_FAILED' | null) => void;
   reset: () => void;
 };
 

@@ -24,16 +24,21 @@ export function useCourierLocation(active: boolean, retryKey = 0) {
     }
     const watchId = navigator.geolocation.watchPosition(
       (geo) => {
+        setError(null);
         const point = { lat: geo.coords.latitude, lng: geo.coords.longitude };
         setPosition(point);
         const now = Date.now();
         if (now - lastSentAt.current < MIN_INTERVAL_MS) return;
         lastSentAt.current = now;
         void sendLocation(point)
-          .then(() => setSent(now))
-          .catch(() => {});
+          .then(() => {
+            setSent(now);
+            setError(null);
+          })
+          .catch(() => setError('SEND_FAILED'));
       },
-      () => setError('DENIED'),
+      (error) =>
+        setError(error.code === error.PERMISSION_DENIED ? 'DENIED' : 'UNAVAILABLE'),
       { enableHighAccuracy: true, maximumAge: 0 },
     );
     return () => navigator.geolocation.clearWatch(watchId);

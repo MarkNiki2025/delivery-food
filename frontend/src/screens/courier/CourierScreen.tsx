@@ -81,7 +81,9 @@ export function CourierScreen() {
         <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
           {locationError || !position ? (
             <>
-              <p className="text-sm text-muted-foreground">{t('shift.noGeo')}</p>
+              <p className="text-sm text-muted-foreground">
+                {locationError ? t(`shift.locationError.${locationError}`) : t('shift.locationPending')}
+              </p>
               <Button variant="outline" onClick={() => setLocationRetry((value) => value + 1)}>
                 {t('shift.retryGeo')}
               </Button>

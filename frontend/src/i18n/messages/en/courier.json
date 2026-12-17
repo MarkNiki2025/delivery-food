@@ -9,7 +9,12 @@
     "noGeo": "Without location we can't offer you nearby orders",
     "retryGeo": "Try again",
     "hasActiveOrder": "Deliver your current order to go offline",
-    "locationPending": "Getting your location…"
+    "locationPending": "Waiting for your location…",
+    "locationError": {
+      "DENIED": "Allow location access in your browser settings",
+      "UNAVAILABLE": "Could not determine your location. Check GPS and secure connection (HTTPS).",
+      "SEND_FAILED": "Could not send your location to the server. Check your connection."
+    }
   },
   "waiting": {
     "title": "Waiting for an order",
