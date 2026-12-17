@@ -98,7 +98,7 @@
 
 **Інтерфейси:**
 - Produces:
-  - `POST /orders` → `{ order: OrderView, payment: { clientSecret: string } }`. Порядок: транзакція замовлення (етап 2) → `paymentIntents.create({ amount: order.total, currency: 'uah', automatic_payment_methods: { enabled: true }, metadata: { orderId, type: 'ORDER' } }, { idempotencyKey: 'order:<id>:payment' })` → `Payment(PENDING)`. Повтор із тим самим `Idempotency-Key` повертає той самий `clientSecret` (`paymentIntents.retrieve`), а не новий платіж.
+  - `POST /orders` → `{ order: OrderView, payment: { clientSecret: string } }` (фронт створює замовлення лише після `elements.submit()`, deferred intent). Порядок: транзакція замовлення (етап 2) → `paymentIntents.create({ amount: order.total, currency: 'uah', automatic_payment_methods: { enabled: true }, metadata: { orderId, type: 'ORDER' } }, { idempotencyKey: 'order:<id>:payment' })` → `Payment(PENDING)`. Повтор із тим самим `Idempotency-Key` повертає той самий `clientSecret` (`paymentIntents.retrieve`), а не новий платіж.
   - Якщо Stripe недоступний: замовлення лишається `CREATED`, відповідь `503 PAYMENT_UNAVAILABLE`; повтор із тим самим ключем дотворює платіж.
   - `GET /orders/:id/payment` (власник, лише `CREATED`) → `{ clientSecret }` — для перезавантаження сторінки оплати; інакше `409 ORDER_NOT_PAYABLE`.
 - [ ] **Крок 1:** Тести: сума PaymentIntent дорівнює `order.total` навіть якщо клієнт підсунув `total` у тілі; повтор з тим самим ключем → `paymentIntents.create` викликано 1 раз; Stripe кинув помилку → 503, повтор створює платіж; чужий клієнт не отримує `clientSecret` (404).
@@ -161,16 +161,20 @@
 
 ### Задача 8: Оплата на фронті
 
-Гілка: `features/checkout-payment`
+Гілки: `features/checkout-payment-panel` (крок 1, без бекенду), `features/checkout-payment` (підключення до бекенду після задач 4–5)
+
+**Рішення Mark 2026-12-17:** форма картки показується одразу на `/checkout` (deferred intent), одна кнопка «Сплатити ₴ N», як на макеті. Чайових на `/checkout` немає (ТЗ: лише після доставки, окремим платежем, задача 9); розбіжність з макетом пояснюється в README.
 
 **Файли:**
-- Create: `frontend/src/features/checkout/components/PaymentForm.tsx`, `frontend/src/shared/lib/stripe.ts` (`loadStripe` один раз)
-- Modify: `frontend/src/screens/checkout/CheckoutScreen.tsx`, `frontend/src/screens/order/...` (сторінка очікування), `frontend/src/i18n/messages/{uk,en}/checkout.json`, `errors.json`, `frontend/package.json`
+- Create: `frontend/src/features/checkout/components/PaymentPanel.tsx`, `frontend/src/shared/lib/stripe.ts` (`loadStripe(NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)` один раз)
+- Modify: `frontend/src/screens/checkout/CheckoutScreen.tsx`, `components/OrderSummary.tsx`, `frontend/src/features/checkout/hooks/useCreateOrder.ts`, `frontend/src/screens/order/OrderScreen.tsx`, `frontend/src/i18n/messages/{uk,en}/checkout.json`, `errors.json`, `frontend/package.json` (`@stripe/stripe-js`, `@stripe/react-stripe-js`)
 
 **Інтерфейси:**
-- Consumes: `POST /orders` → `clientSecret`, `GET /orders/:id/payment`, `GET /orders/:id`.
-- Produces: після «Оформити» показується Payment Element (`<Elements stripe options={{ clientSecret, locale }}>`), кнопка «Оплатити ₴ N» → `stripe.confirmPayment({ elements, redirect: 'if_required', confirmParams: { return_url: '/orders/:id' } })`. Помилка (`card_declined`, `insufficient_funds`) показується текстом із `errors.json`, форма лишається для нової спроби з тим самим PaymentIntent. Успіх → `/orders/:id`: поки статус `CREATED`, «Чекаємо підтвердження оплати» з опитуванням `GET /orders/:id` кожні 2 с (до real-time).
-- [ ] **Крок 1:** Playwright: картка `4242 4242 4242 4242` → сторінка замовлення стає «Оплачено» (через `stripe-cli`); `4000 0000 0000 0002` → повідомлення про відхилену картку і можливість повторити; `4000 0025 0000 3155` → вікно 3-D Secure, підтвердження → «Оплачено».
+- Consumes: `POST /orders` → `{ order, payment: { clientSecret } }` (задача 4), `GET /orders/:id` (статус).
+- Крок 1 (панель): `<Elements stripe={stripePromise} options={{ mode: 'payment', amount: quote.total, currency: 'uah', locale }}>` праворуч під «Підсумком»; `PaymentElement` з `layout: 'tabs'`; підпис «Платіжна форма Stripe · ми не бачимо номер картки»; кнопка «Сплатити ₴ N»; місце для помилки. Коли квота змінюється — `elements.update({ amount })`.
+- Крок 2 (підключення): «Сплатити» → `elements.submit()` (валідація полів) → `POST /orders` з тим самим `Idempotency-Key` на спробу → `stripe.confirmPayment({ elements, clientSecret, confirmParams: { return_url: <origin>/orders/:id }, redirect: 'if_required' })`. Помилка картки (`card_declined`, `insufficient_funds`, `incorrect_cvc`) → текст з `errors.json`, повтор з тим самим замовленням і PaymentIntent. Успіх → кошик очищується → `/orders/:id`.
+- Крок 3 (очікування): `/orders/:id` поки `CREATED` показує «Чекаємо підтвердження оплати» й опитує `GET /orders/:id` кожні 2 с (до real-time).
+- [ ] **Крок 1:** Playwright: `4242 4242 4242 4242` → «Оплачено» (через `stripe-cli`); `4000 0000 0000 0002` → повідомлення про відхилену картку і повтор; `4000 0025 0000 3155` → вікно 3-D Secure → «Оплачено».
 - [ ] **Кроки 2–4:** FAIL → реалізація → PASS.
 - [ ] **Крок 5: Коміт** `feat(checkout): pay order with stripe payment element`.
 

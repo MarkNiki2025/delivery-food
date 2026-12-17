@@ -5,7 +5,7 @@ import type { QuoteRequest } from '@/entities/order/order.types';
 import { useCartStore } from '@/features/cart/model/cart.store';
 import { useDeliveryAddressStore } from '@/features/delivery-address/model/delivery-address.store';
 
-export function useQuoteRequest(): QuoteRequest | null {
+export function useQuoteRequest(promoCode: string | null): QuoteRequest | null {
   const restaurant = useCartStore((state) => state.restaurant);
   const lines = useCartStore((state) => state.lines);
   const lat = useDeliveryAddressStore((state) => state.address.lat);
@@ -21,6 +21,7 @@ export function useQuoteRequest(): QuoteRequest | null {
         quantity: line.quantity,
         optionIds: line.options.map((option) => option.id),
       })),
+      ...(promoCode && { promoCode }),
     };
-  }, [restaurant, lines, lat, lng]);
+  }, [restaurant, lines, lat, lng, promoCode]);
 }

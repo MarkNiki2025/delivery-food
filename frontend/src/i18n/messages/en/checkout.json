@@ -19,5 +19,12 @@
   "quoteError": "Could not calculate the order",
   "retry": "Try again",
   "placing": "Placing…",
-  "redirecting": "Order placed, redirecting…"
+  "redirecting": "Order placed, redirecting…",
+  "promoLabel": "Promo code",
+  "promoPlaceholder": "For example, PIZZA10",
+  "promoApply": "Apply",
+  "promoApplied": "{code} applied",
+  "promoRemove": "Remove promo code {code}",
+  "promoDiscount": "Promo {code}",
+  "promoNoLongerValid": "The promo code no longer applies to this order. Remove it to place the order."
 }
