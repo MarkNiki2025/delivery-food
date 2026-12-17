@@ -34,16 +34,41 @@ export function createFakeStripe() {
     return intent;
   });
 
+  const createRefund = vi.fn(async (params: Stripe.RefundCreateParams, _options?: Stripe.RequestOptions) => ({
+    id: `re_test_${createRefund.mock.calls.length}`,
+    amount: params.amount,
+    payment_intent: params.payment_intent,
+    status: 'succeeded' as const,
+  }));
+
   Object.assign(service.client.paymentIntents, { create, retrieve });
+  Object.assign(service.client.refunds, { create: createRefund });
+
+  const signed = (event: Record<string, unknown>) => {
+    const payload = JSON.stringify(event);
+    const signature = service.client.webhooks.generateTestHeaderString({
+      payload,
+      secret: TEST_WEBHOOK_SECRET,
+    });
+    return { payload, signature };
+  };
 
   const reset = () => {
     intents.clear();
     byIdempotencyKey.clear();
     create.mockClear();
     retrieve.mockClear();
+    createRefund.mockClear();
   };
 
-  return { service, intents, paymentIntents: { create, retrieve }, reset };
+  return {
+    service,
+    intents,
+    paymentIntents: { create, retrieve },
+    refunds: { create: createRefund },
+    signed,
+    reset,
+  };
 }
 
 export type FakeStripe = ReturnType<typeof createFakeStripe>;
