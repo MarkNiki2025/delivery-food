@@ -19,5 +19,12 @@
   "quoteError": "Не вдалося розрахувати замовлення",
   "retry": "Спробувати ще",
   "placing": "Оформлюємо…",
-  "redirecting": "Замовлення створено, переходимо…"
+  "redirecting": "Замовлення створено, переходимо…",
+  "promoLabel": "Промокод",
+  "promoPlaceholder": "Наприклад, PIZZA10",
+  "promoApply": "Застосувати",
+  "promoApplied": "{code} застосовано",
+  "promoRemove": "Прибрати промокод {code}",
+  "promoDiscount": "Промокод {code}",
+  "promoNoLongerValid": "Промокод більше не діє для цього замовлення. Приберіть його, щоб оформити."
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Quote } from '@/entities/order/order.types';
@@ -17,6 +18,7 @@ type OrderSummaryProps = {
   onRetry: () => void;
   submitError: unknown;
   submitting: boolean;
+  promoField: ReactNode;
 };
 
 export function OrderSummary({
@@ -27,6 +29,7 @@ export function OrderSummary({
   onRetry,
   submitError,
   submitting,
+  promoField,
 }: OrderSummaryProps) {
   const t = useTranslations('checkout');
   const tErrors = useTranslations('errors');
@@ -41,6 +44,7 @@ export function OrderSummary({
     });
   const quoteFailure = quoteError ? toApiError(quoteError) : null;
   const submitFailure = submitError ? toApiError(submitError) : null;
+  const promoInvalid = quote?.promo?.applied === false;
 
   return (
     <section aria-labelledby="summary-title" className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
@@ -87,6 +91,7 @@ export function OrderSummary({
               </li>
             ))}
           </ul>
+          {promoField}
           <dl className="flex flex-col gap-2 border-t pt-4 text-sm">
             <div className="flex justify-between">
               <dt>{t('dishes')}</dt>
@@ -105,8 +110,8 @@ export function OrderSummary({
               <dd>{money(quote.deliveryFee)}</dd>
             </div>
             {quote.discount > 0 && (
-              <div className="flex justify-between text-emerald-600">
-                <dt>{t('discount')}</dt>
+              <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
+                <dt>{quote.promo ? t('promoDiscount', { code: quote.promo.code }) : t('discount')}</dt>
                 <dd>−{money(quote.discount)}</dd>
               </div>
             )}
@@ -119,13 +124,19 @@ export function OrderSummary({
         </div>
       )}
 
+      {promoInvalid && (
+        <p role="alert" className="text-sm text-destructive">
+          {t('promoNoLongerValid')}
+        </p>
+      )}
+
       {submitFailure && (
         <p role="alert" className="text-sm text-destructive">
           {tErrors(submitFailure.code)}
         </p>
       )}
 
-      <Button type="submit" size="lg" disabled={!quote || !!quoteFailure || quoteLoading || submitting}>
+      <Button type="submit" size="lg" disabled={!quote || !!quoteFailure || promoInvalid || quoteLoading || submitting}>
         {submitting ? t('placing') : t('placeOrder')}
       </Button>
     </section>
