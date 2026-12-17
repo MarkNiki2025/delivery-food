@@ -1,19 +1,21 @@
 import { expect, test } from '@playwright/test';
 
-test('selected currency is applied to prices and survives reload', async ({ page }) => {
-  await page.goto('/restaurants');
-  const prices = page.getByText(/Доставка .*₴/).first();
-  await expect(prices).toBeVisible();
+const SEED_PASSWORD = process.env.SEED_PASSWORD ?? '';
 
-  const switcher = page.getByRole('group', { name: 'Валюта' });
-  await switcher.getByRole('button', { name: 'Євро' }).click();
-  await expect(switcher.getByRole('button', { name: 'Євро' })).toHaveAttribute('aria-pressed', 'true');
+test('currency chosen in the account menu is applied to prices and survives reload', async ({ page }) => {
+  if (!SEED_PASSWORD) throw new Error('SEED_PASSWORD is not set');
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('olena@quickbite.test');
+  await page.getByLabel('Пароль').fill(SEED_PASSWORD);
+  await page.getByRole('button', { name: 'Увійти' }).click();
+  await expect(page).toHaveURL('/restaurants');
+  await expect(page.getByText(/Доставка .*₴/).first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Олена' }).click();
+  await page.getByRole('menuitem', { name: 'Валюта' }).click();
+  await page.getByRole('menuitemradio', { name: /Євро/ }).click();
   await expect(page.getByText(/Доставка .*€/).first()).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('group', { name: 'Валюта' }).getByRole('button', { name: 'Євро' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
   await expect(page.getByText(/Доставка .*€/).first()).toBeVisible();
 });
