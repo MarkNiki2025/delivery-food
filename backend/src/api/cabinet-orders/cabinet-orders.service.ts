@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/api/auth/auth.types.js';
 import { transition } from '@/api/orders/order-state-machine.js';
 import type { OrderView } from '@/api/orders/orders.types.js';
+import { DispatchService } from '@/api/dispatch/dispatch.service.js';
 import { OrdersService } from '@/api/orders/orders.service.js';
 import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
 import { RefundsService } from '@/api/refunds/refunds.service.js';
@@ -18,6 +19,7 @@ export class CabinetOrdersService {
     private readonly orders: OrdersService,
     private readonly refunds: RefundsService,
     private readonly promoCodes: PromoCodesService,
+    private readonly dispatch: DispatchService,
   ) {}
 
   async list(user: AuthUser, query: ListCabinetOrdersDto): Promise<CursorPage<OrderView>> {
@@ -43,7 +45,9 @@ export class CabinetOrdersService {
     await this.prisma.$transaction(async (tx) => {
       await transition(tx, { orderId: id, from: 'PAID', to: 'ACCEPTED', actor: 'RESTAURANT', actorId: user.id });
       await transition(tx, { orderId: id, from: 'ACCEPTED', to: 'PREPARING', actor: 'SYSTEM' });
+      await tx.order.update({ where: { id }, data: { dispatchStartedAt: new Date() } });
     });
+    await this.dispatch.trigger();
     return this.orders.findVisible(user, id);
   }
 
