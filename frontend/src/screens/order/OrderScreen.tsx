@@ -18,7 +18,7 @@ import { PaymentPanel } from './components/PaymentPanel';
 
 const PAYMENT_POLL_MS = 2000;
 const CANCELLABLE: OrderStatus[] = ['CREATED', 'PAID'];
-const OrderMap = dynamic(() => import('@/screens/order/components/OrderMap').then((module) => module.OrderMap), {
+const OrderMap = dynamic(() => import('@/components/Map/OrderMap').then((module) => module.OrderMap), {
   ssr: false,
   loading: () => <Skeleton className="h-64 rounded-2xl" />,
 });

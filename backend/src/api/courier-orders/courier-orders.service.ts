@@ -1,13 +1,16 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/api/auth/auth.types.js';
+import { CourierShiftService } from '@/api/courier-shift/courier-shift.service.js';
 import { DispatchService } from '@/api/dispatch/dispatch.service.js';
 import { transition } from '@/api/orders/order-state-machine.js';
 import { OrdersService } from '@/api/orders/orders.service.js';
 import type { OrderView } from '@/api/orders/orders.types.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import { courierEarning } from '@/common/utils/courier-earning.js';
+import { haversineMeters } from '@/common/utils/geo.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { RedisService } from '@/infra/redis/redis.service.js';
+import type { CourierMeView } from './courier-orders.types.js';
 
 @Injectable()
 export class CourierOrdersService {
@@ -16,7 +19,42 @@ export class CourierOrdersService {
     private readonly redis: RedisService,
     private readonly orders: OrdersService,
     private readonly dispatch: DispatchService,
+    private readonly shift: CourierShiftService,
   ) {}
+
+  async me(user: AuthUser): Promise<CourierMeView> {
+    const profile = await this.prisma.courierProfile.findUniqueOrThrow({ where: { userId: user.id } });
+    const position = await this.shift.position(user.id);
+    const offer = await this.prisma.deliveryOffer.findFirst({
+      where: { courierId: user.id, status: 'PENDING', expiresAt: { gt: new Date() } },
+      select: {
+        id: true,
+        expiresAt: true,
+        order: {
+          select: {
+            id: true,
+            number: true,
+            addressText: true,
+            lat: true,
+            lng: true,
+            distanceM: true,
+            courierEarning: true,
+            restaurant: { select: { name: true, addressText: true, lat: true, lng: true } },
+          },
+        },
+      },
+    });
+    return {
+      isOnline: profile.isOnline,
+      position,
+      offer: offer && {
+        id: offer.id,
+        expiresAt: offer.expiresAt,
+        order: { ...offer.order, pickupDistanceM: position && haversineMeters(position, offer.order.restaurant) },
+      },
+      activeOrder: profile.activeOrderId ? await this.orders.findVisible(user, profile.activeOrderId) : null,
+    };
+  }
 
   async accept(user: AuthUser, offerId: string): Promise<OrderView> {
     const offer = await this.prisma.deliveryOffer.findFirst({
@@ -33,8 +71,15 @@ export class CourierOrdersService {
       if (offers === 0) throw new AppException('OFFER_NOT_AVAILABLE', HttpStatus.CONFLICT);
       const couriers = await tx.$executeRaw`
         UPDATE "CourierProfile" SET "activeOrderId" = ${orderId}, "updatedAt" = now()
-        WHERE "userId" = ${user.id} AND "activeOrderId" IS NULL`;
-      if (couriers === 0) throw new AppException('COURIER_BUSY', HttpStatus.CONFLICT);
+        WHERE "userId" = ${user.id} AND "activeOrderId" IS NULL AND "isOnline" = true`;
+      if (couriers === 0) {
+        const profile = await tx.courierProfile.findUnique({
+          where: { userId: user.id },
+          select: { isOnline: true },
+        });
+        if (!profile?.isOnline) throw new AppException('COURIER_OFFLINE', HttpStatus.CONFLICT);
+        throw new AppException('COURIER_BUSY', HttpStatus.CONFLICT);
+      }
       const orders = await tx.$executeRaw`
         UPDATE "Order"
         SET "courierId" = ${user.id}, "courierEarning" = COALESCE("courierEarning", ${earning}),

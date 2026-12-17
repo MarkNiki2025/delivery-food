@@ -1,10 +1,11 @@
-import { Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '@/api/auth/auth.types.js';
 import type { OrderView } from '@/api/orders/orders.types.js';
 import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { CourierOrdersService } from './courier-orders.service.js';
+import type { CourierMeView } from './courier-orders.types.js';
 
 @ApiTags('courier')
 @ApiBearerAuth()
@@ -12,6 +13,11 @@ import { CourierOrdersService } from './courier-orders.service.js';
 @Controller('courier')
 export class CourierOrdersController {
   constructor(private readonly courierOrders: CourierOrdersService) {}
+
+  @Get('me')
+  me(@CurrentUser() user: AuthUser): Promise<CourierMeView> {
+    return this.courierOrders.me(user);
+  }
 
   @Post('offers/:id/accept')
   @HttpCode(HttpStatus.OK)

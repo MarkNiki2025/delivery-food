@@ -6,7 +6,7 @@ import { routing } from './routing';
 export default getRequestConfig(async () => {
   const requested = await rootLocale();
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
-  const [common, auth, errors, catalog, restaurant, cart, checkout, order, cabinet] = await Promise.all([
+  const [common, auth, errors, catalog, restaurant, cart, checkout, order, cabinet, courier] = await Promise.all([
     import(`./messages/${locale}/common.json`),
     import(`./messages/${locale}/auth.json`),
     import(`./messages/${locale}/errors.json`),
@@ -16,6 +16,7 @@ export default getRequestConfig(async () => {
     import(`./messages/${locale}/checkout.json`),
     import(`./messages/${locale}/order.json`),
     import(`./messages/${locale}/cabinet.json`),
+    import(`./messages/${locale}/courier.json`),
   ]);
   return {
     locale,
@@ -29,6 +30,7 @@ export default getRequestConfig(async () => {
       checkout: checkout.default,
       order: order.default,
       cabinet: cabinet.default,
+      courier: courier.default,
     },
   };
 });

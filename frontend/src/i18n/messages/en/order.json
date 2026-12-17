@@ -57,5 +57,6 @@
   "history": "History",
   "noActive": "No active orders",
   "acceptWithin": "Restaurant accepts within {time}",
-  "columnEmpty": "Empty"
+  "columnEmpty": "Empty",
+  "mapCourier": "Courier"
 }

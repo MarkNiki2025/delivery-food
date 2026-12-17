@@ -1,7 +1,7 @@
-import { PlaceholderScreen } from '@/screens/placeholder/PlaceholderScreen';
+import { CourierScreen } from '@/screens/courier/CourierScreen';
 
 export const instant = false;
 
 export default function Page() {
-  return <PlaceholderScreen titleKey="courier" stage={3} />;
+  return <CourierScreen />;
 }

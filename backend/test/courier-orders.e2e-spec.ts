@@ -57,7 +57,17 @@ describe('courier orders', () => {
 
   it('accepts, waits for ready, picks up and delivers, then is free again', async () => {
     const offer = await offerTo('maksym');
+    const offered = await http().get('/courier/me').set(as('maksym')).expect(200);
+    expect(offered.body).toMatchObject({
+      offer: {
+        id: offer.id,
+        order: { id: orderId, restaurant: { name: 'Napoli Pizza' }, addressText: 'Хрещатик, 22', courierEarning: 4200 },
+      },
+      activeOrder: null,
+    });
     const accepted = await http().post(`/courier/offers/${offer.id}/accept`).set(as('maksym')).expect(200);
+    const busy = await http().get('/courier/me').set(as('maksym')).expect(200);
+    expect(busy.body).toMatchObject({ offer: null, activeOrder: { id: orderId, status: 'PREPARING' } });
     expect(accepted.body).toMatchObject({ id: orderId, courierEarning: 4200, courier: { name: 'Максим' } });
 
     expect((await http().post(`/courier/orders/${orderId}/pick-up`).set(as('maksym')).expect(409)).body.code).toBe(

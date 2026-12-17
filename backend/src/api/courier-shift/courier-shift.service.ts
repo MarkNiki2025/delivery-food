@@ -2,7 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppException } from '@/common/errors/app.exception.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { RedisService } from '@/infra/redis/redis.service.js';
-import type { CourierMeView, NearbyCourier, Point } from './courier-shift.types.js';
+import type { NearbyCourier, Point } from './courier-shift.types.js';
 
 const ONLINE_KEY = 'couriers:online';
 const LAST_SEEN_KEY = 'couriers:last-seen';
@@ -49,11 +49,6 @@ export class CourierShiftService {
     }
     await pipeline.exec();
     return true;
-  }
-
-  async me(courierId: string): Promise<CourierMeView> {
-    const profile = await this.prisma.courierProfile.findUniqueOrThrow({ where: { userId: courierId } });
-    return { isOnline: profile.isOnline, position: await this.position(courierId), offer: null, activeOrder: null };
   }
 
   async position(courierId: string): Promise<Point | null> {

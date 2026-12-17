@@ -1,0 +1,40 @@
+{
+  "title": "Courier",
+  "shift": {
+    "online": "Online",
+    "offline": "Offline",
+    "goOnline": "Go online",
+    "goOffline": "Go offline",
+    "locationSentAgo": "Position updated {seconds}s ago",
+    "noGeo": "Without location we can't offer you nearby orders",
+    "retryGeo": "Try again",
+    "hasActiveOrder": "Deliver your current order to go offline",
+    "locationPending": "Getting your location…"
+  },
+  "waiting": {
+    "title": "Waiting for an order",
+    "hint": "As soon as a matching order appears nearby, we'll show it here"
+  },
+  "offer": {
+    "toRestaurant": "To restaurant {distance}",
+    "toCustomer": "Delivery {distance}",
+    "earning": "Earning {amount}",
+    "accept": "Accept",
+    "decline": "Decline",
+    "expired": "The offer has expired",
+    "accepting": "Accepting…",
+    "title": "New order #{number}"
+  },
+  "active": {
+    "title": "Order #{number}",
+    "restaurant": "Restaurant",
+    "customer": "Customer",
+    "pickUp": "Picked up",
+    "pickUpDisabled": "Restaurant is still preparing",
+    "deliver": "Delivered",
+    "confirmDeliver": "Confirm delivery of order #{number}?",
+    "delivered": "Delivered, +{amount}"
+  },
+  "loadError": "Could not load courier data",
+  "retry": "Try again"
+}

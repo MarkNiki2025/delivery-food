@@ -1,0 +1,22 @@
+import { create } from 'zustand';
+import type { Point } from '@/entities/courier/courier.types';
+
+type CourierLocationState = {
+  position: Point | null;
+  lastSentAt: number | null;
+  error: 'DENIED' | 'UNAVAILABLE' | null;
+  setPosition: (position: Point) => void;
+  setSent: (at: number) => void;
+  setError: (error: 'DENIED' | 'UNAVAILABLE' | null) => void;
+  reset: () => void;
+};
+
+export const useCourierLocationStore = create<CourierLocationState>((set) => ({
+  position: null,
+  lastSentAt: null,
+  error: null,
+  setPosition: (position) => set({ position }),
+  setSent: (at) => set({ lastSentAt: at }),
+  setError: (error) => set({ error }),
+  reset: () => set({ position: null, lastSentAt: null, error: null }),
+}));
