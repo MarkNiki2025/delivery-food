@@ -72,6 +72,7 @@ export type Order = {
   number: number;
   status: OrderStatus;
   restaurantId: string;
+  restaurant: { name: string; lat: number; lng: number };
   addressText: string;
   addressApartment: string | null;
   addressComment: string | null;

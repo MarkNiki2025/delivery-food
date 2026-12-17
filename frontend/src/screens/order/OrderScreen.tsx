@@ -1,10 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { LoaderCircleIcon, MapIcon, Undo2Icon } from 'lucide-react';
+import { LoaderCircleIcon, Undo2Icon } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,6 +18,10 @@ import { PaymentPanel } from './components/PaymentPanel';
 
 const PAYMENT_POLL_MS = 2000;
 const CANCELLABLE: OrderStatus[] = ['CREATED', 'PAID'];
+const OrderMap = dynamic(() => import('@/screens/order/components/OrderMap').then((module) => module.OrderMap), {
+  ssr: false,
+  loading: () => <Skeleton className="h-64 rounded-2xl" />,
+});
 
 export function OrderScreen() {
   const t = useTranslations('order');
@@ -76,10 +81,7 @@ export function OrderScreen() {
       )}
       <div className={payable ? 'grid items-start gap-4 lg:grid-cols-[1fr_22rem]' : 'flex flex-col'}>
         <div className="flex flex-col gap-4">
-          <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed bg-card text-muted-foreground">
-            <MapIcon className="size-8" aria-hidden />
-            <p>{t('mapPlaceholder')}</p>
-          </div>
+          <OrderMap order={order} />
           <section aria-labelledby="order-items" className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
             <h2 id="order-items" className="text-lg font-bold">
               {t('items')}

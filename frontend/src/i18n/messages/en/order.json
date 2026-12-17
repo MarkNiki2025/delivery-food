@@ -11,7 +11,9 @@
     "CANCELLED": "Cancelled",
     "REJECTED": "Rejected"
   },
-  "mapPlaceholder": "The order map will be here",
+  "mapUnavailable": "The map is temporarily unavailable",
+  "mapRestaurant": "Restaurant",
+  "mapAddress": "Your address",
   "items": "Order items",
   "total": "Total",
   "apartment": "apt. {value}",

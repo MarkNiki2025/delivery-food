@@ -1,0 +1,90 @@
+'use client';
+
+import { Map as MapIcon, HomeIcon, StoreIcon } from 'lucide-react';
+import { setWorkerUrl } from 'maplibre-gl';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import Map, { Layer, Source } from 'react-map-gl/maplibre';
+import type { Feature, LineString } from 'geojson';
+import type { Order } from '@/entities/order/order.types';
+import { MapMarker } from './MapMarker';
+import { useMapStyle } from '../hooks/useMapStyle';
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString());
+
+type OrderMapProps = {
+  order: Pick<Order, 'lat' | 'lng' | 'restaurant'>;
+};
+
+export function OrderMap({ order }: OrderMapProps) {
+  const t = useTranslations('order');
+  const mapStyle = useMapStyle();
+  const [unavailable, setUnavailable] = useState(false);
+  const restaurant = [order.restaurant.lng, order.restaurant.lat] as [number, number];
+  const customer = [order.lng, order.lat] as [number, number];
+  const route: Feature<LineString> = {
+    type: 'Feature',
+    properties: {},
+    geometry: {
+      type: 'LineString',
+      coordinates: [restaurant, customer],
+    },
+  };
+
+  if (unavailable) {
+    return (
+      <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed bg-card text-muted-foreground">
+        <MapIcon className="size-8" aria-hidden />
+        <p>{t('mapUnavailable')}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-64 overflow-hidden rounded-2xl border bg-card">
+      <Map
+        initialViewState={{
+          longitude: order.restaurant.lng,
+          latitude: order.restaurant.lat,
+          zoom: 12,
+        }}
+        mapStyle={mapStyle}
+        scrollZoom={true}
+        dragPan
+        doubleClickZoom
+        onError={() => setUnavailable(true)}
+        onLoad={(event) => {
+          event.target.fitBounds(
+            [restaurant, customer],
+            { padding: 48, maxZoom: 15 },
+          );
+        }}
+      >
+        <Source id="order-route" type="geojson" data={route}>
+          <Layer
+            id="order-route-line"
+            type="line"
+            paint={{
+              'line-color': '#f97316',
+              'line-width': 3,
+              'line-dasharray': [2, 2],
+            }}
+          />
+        </Source>
+        <MapMarker
+          lat={order.restaurant.lat}
+          lng={order.restaurant.lng}
+          label={t('mapRestaurant')}
+          icon={StoreIcon}
+        />
+        <MapMarker
+          lat={order.lat}
+          lng={order.lng}
+          label={t('mapAddress')}
+          icon={HomeIcon}
+        />
+      </Map>
+    </div>
+  );
+}
