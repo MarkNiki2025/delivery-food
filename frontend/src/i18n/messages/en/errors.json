@@ -20,6 +20,9 @@
   "PROMO_ALREADY_USED": "You have already used this promo code",
   "PROMO_LIMIT_REACHED": "The promo code usage limit has been reached",
   "GEOCODER_UNAVAILABLE": "Address search is temporarily unavailable, try later",
+  "PAYMENT_UNAVAILABLE": "Payment is temporarily unavailable, try again in a minute",
+  "ORDER_NOT_PAYABLE": "This order can no longer be paid",
+  "INVALID_TRANSITION": "The order status has already changed, refresh the page",
   "INTERNAL": "Something went wrong, please try later",
   "NETWORK": "No connection to the server"
 }

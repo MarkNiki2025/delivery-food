@@ -19,10 +19,5 @@
   "quoteError": "Could not calculate the order",
   "retry": "Try again",
   "placing": "Placing…",
-  "redirecting": "Order placed, redirecting…",
-  "paymentTitle": "Card payment",
-  "paymentNote": "Stripe payment form · we never see your card number",
-  "payButton": "Pay {amount}",
-  "paying": "Processing…",
-  "paymentFailed": "Could not check the card, please try again"
+  "redirecting": "Order placed, redirecting…"
 }

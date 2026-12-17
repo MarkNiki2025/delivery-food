@@ -1,11 +1,12 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { getOrder, quoteOrder } from './order.api';
+import { getOrder, getOrderPayment, quoteOrder } from './order.api';
 import type { QuoteRequest } from './order.types';
 
 export const orderKeys = {
   all: ['orders'] as const,
   quote: (body: QuoteRequest) => [...orderKeys.all, 'quote', body] as const,
   detail: (id: string) => [...orderKeys.all, 'detail', id] as const,
+  payment: (id: string) => [...orderKeys.all, 'payment', id] as const,
 };
 
 export function quoteQuery(body: QuoteRequest | null) {
@@ -21,5 +22,13 @@ export function orderQuery(id: string) {
   return queryOptions({
     queryKey: orderKeys.detail(id),
     queryFn: () => getOrder(id),
+  });
+}
+
+export function orderPaymentQuery(id: string) {
+  return queryOptions({
+    queryKey: orderKeys.payment(id),
+    queryFn: () => getOrderPayment(id),
+    staleTime: Infinity,
   });
 }

@@ -17,5 +17,15 @@
   "apartment": "apt. {value}",
   "notFound": "Order not found",
   "loadError": "Could not load the order",
-  "retry": "Try again"
+  "retry": "Try again",
+  "payment": {
+    "title": "Card payment",
+    "note": "Stripe payment form · we never see your card number",
+    "pay": "Pay {amount}",
+    "paying": "Processing…",
+    "failed": "Could not check the card, please try again",
+    "payNoAmount": "Pay",
+    "awaitingTitle": "Payment received",
+    "awaiting": "Waiting for bank confirmation…"
+  }
 }

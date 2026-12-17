@@ -85,3 +85,5 @@ export type Order = {
   items: OrderItem[];
   createdAt: string;
 };
+
+export type OrderPayment = { clientSecret: string };
