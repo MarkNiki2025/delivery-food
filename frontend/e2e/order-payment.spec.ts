@@ -8,7 +8,7 @@ async function fillCard(card: FrameLocator, number: string) {
   await card.locator('input[name="cvc"]').fill('123');
 }
 
-test('client pays for a new order on its page', async ({ page }) => {
+test('client pays for a new order and sees it become paid', async ({ page }) => {
   if (!SEED_PASSWORD) throw new Error('SEED_PASSWORD is not set');
   await page.goto('/login');
   await page.getByLabel('Email').fill('olena@quickbite.test');
@@ -34,7 +34,10 @@ test('client pays for a new order on its page', async ({ page }) => {
   await fillCard(card, '4242424242424242');
   await payment.getByRole('button', { name: 'Сплатити 149 ₴' }).click();
   await expect(page.getByRole('heading', { name: 'Оплату отримано' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Оплачено', { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(payment).toBeHidden();
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Оплату отримано' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Оплачено', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Оплата карткою' })).toBeHidden();
 });
