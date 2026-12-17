@@ -5,7 +5,7 @@ export function requestLocation(): Promise<{ lat: number; lng: number }> {
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (geo) => resolve({ lat: geo.coords.latitude, lng: geo.coords.longitude }),
+      (geo) => {console.log(geo); return resolve({ lat: geo.coords.latitude, lng: geo.coords.longitude })},
       () => reject(new Error('DENIED')),
       { enableHighAccuracy: true, timeout: 10_000 },
     );

@@ -35,7 +35,14 @@ export function configureApp(app: NestExpressApplication): void {
     index: false,
     maxAge: '1d',
   });
-  app.enableCors({ origin: config.getOrThrow<string>('FRONTEND_URL'), credentials: true });
+  const frontendOrigins = [
+    config.getOrThrow<string>('FRONTEND_URL'),
+    ...(config.get<string>('FRONTEND_ALLOWED_ORIGINS') ?? '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  ];
+  app.enableCors({ origin: frontendOrigins, credentials: true });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
