@@ -5,7 +5,7 @@ import type { OrderListItem as OrderListItemData, OrderStatus } from '@/entities
 import { useApproxMoney, useHryvnias } from '@/features/currency/hooks/useMoney';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/shared/lib/utils';
-import { useSecondsLeft } from '../hooks/useSecondsLeft';
+import { useSecondsLeft } from '@/shared/lib/useSecondsLeft';
 
 const ACCENT: Record<OrderStatus, string> = {
   CREATED: 'border-l-amber-500 [--status:var(--color-amber-700)] dark:[--status:var(--color-amber-300)]',
