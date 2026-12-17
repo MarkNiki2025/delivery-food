@@ -32,4 +32,17 @@ export type OrderView = {
   createdAt: Date;
 };
 
+export type OrderListItemView = {
+  id: string;
+  number: number;
+  status: OrderStatus;
+  restaurant: { name: string; slug: string; imageUrl: string | null };
+  itemsCount: number;
+  total: number;
+  refundedTotal: number;
+  displayCurrency: string;
+  fxRate: number | null;
+  createdAt: Date;
+};
+
 export type PlacedOrderView = OrderView & { payment: { clientSecret: string } | null };
