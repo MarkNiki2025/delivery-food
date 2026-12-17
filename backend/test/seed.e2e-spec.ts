@@ -34,6 +34,14 @@ describe('seed', () => {
     expect(await ctx.prisma.user.count()).toBe(15);
   });
 
+  it('gives every courier an offline profile without an order', async () => {
+    await seed(ctx.prisma);
+    await seed(ctx.prisma);
+    const profiles = await ctx.prisma.courierProfile.findMany();
+    expect(profiles).toHaveLength(5);
+    expect(profiles.every((profile) => !profile.isOnline && profile.activeOrderId === null)).toBe(true);
+  });
+
   it('hashes the seed password', async () => {
     await seed(ctx.prisma);
     const olena = await ctx.prisma.user.findUniqueOrThrow({ where: { email: 'olena@quickbite.test' } });
