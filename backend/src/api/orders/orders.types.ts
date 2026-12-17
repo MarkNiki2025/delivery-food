@@ -29,6 +29,8 @@ export type OrderView = {
   fxRate: number | null;
   acceptDeadline: Date | null;
   historyId: string;
+  courier: { name: string; lat: number | null; lng: number | null; etaMinutes: number | null } | null;
+  courierEarning: number | null;
   items: OrderItemView[];
   createdAt: Date;
 };

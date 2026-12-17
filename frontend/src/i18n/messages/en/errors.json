@@ -28,6 +28,9 @@
   "REFUND_EXCEEDS_PAID": "The refund is larger than the amount paid",
   "COURIER_OFFLINE": "You are offline, start your shift first",
   "COURIER_HAS_ACTIVE_ORDER": "Deliver your current order first",
+  "OFFER_NOT_AVAILABLE": "This offer is no longer available",
+  "COURIER_BUSY": "You are already delivering another order",
+  "ORDER_ALREADY_ASSIGNED": "Another courier has already taken this order",
   "INTERNAL": "Something went wrong, please try later",
   "NETWORK": "No connection to the server"
 }

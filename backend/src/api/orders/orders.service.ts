@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/api/auth/auth.types.js';
+import { CourierShiftService } from '@/api/courier-shift/courier-shift.service.js';
 import { FxService } from '@/api/fx/fx.service.js';
 import { PaymentsService } from '@/api/payments/payments.service.js';
 import { PricingService } from '@/api/pricing/pricing.service.js';
@@ -8,7 +9,9 @@ import type { PromoError } from '@/api/promo-codes/promo-rules.js';
 import { RefundsService } from '@/api/refunds/refunds.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import { afterCursor, type CursorPage, toCursorPage } from '@/common/pagination/cursor.js';
-import { Prisma } from '@/generated/prisma/client.js';
+import { travelMinutes } from '@/common/utils/delivery.js';
+import { haversineMeters } from '@/common/utils/geo.js';
+import { type OrderStatus, Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import type { ListOrdersDto } from './dto/list-orders.dto.js';
@@ -19,9 +22,12 @@ const ORDER_WITH_ITEMS = {
   items: { orderBy: { sortOrder: 'asc' } },
   restaurant: { select: { name: true, lat: true, lng: true } },
   history: { orderBy: { id: 'desc' }, take: 1, select: { id: true } },
+  courier: { select: { name: true } },
 } satisfies Prisma.OrderInclude;
 
 type OrderWithItems = Prisma.OrderGetPayload<{ include: typeof ORDER_WITH_ITEMS }>;
+
+const ON_THE_WAY: OrderStatus[] = ['PREPARING', 'READY', 'PICKED_UP'];
 
 const PROMO_CONFLICTS: PromoError[] = ['PROMO_ALREADY_USED', 'PROMO_LIMIT_REACHED'];
 
@@ -34,6 +40,7 @@ export class OrdersService {
     private readonly payments: PaymentsService,
     private readonly refunds: RefundsService,
     private readonly fx: FxService,
+    private readonly shift: CourierShiftService,
   ) {}
 
   async create(user: AuthUser, key: string, dto: CreateOrderDto): Promise<{ order: PlacedOrderView; created: boolean }> {
@@ -111,12 +118,26 @@ export class OrdersService {
       CLIENT: { clientId: user.id },
       RESTAURANT: { restaurant: { ownerId: user.id } },
       ADMIN: {},
-      COURIER: null,
+      COURIER: { courierId: user.id },
     };
     const scope = visibleTo[user.role];
     const order = scope && (await this.prisma.order.findFirst({ where: { id, ...scope }, include: ORDER_WITH_ITEMS }));
     if (!order) throw new AppException('NOT_FOUND', HttpStatus.NOT_FOUND);
-    return toView(order);
+    const view = toView(order);
+    const seesEarning = user.role === 'COURIER' || user.role === 'ADMIN';
+    return {
+      ...view,
+      courier: await this.withPosition(view, order.courierId),
+      courierEarning: seesEarning ? order.courierEarning : null,
+    };
+  }
+
+  private async withPosition(view: OrderView, courierId: string | null): Promise<OrderView['courier']> {
+    if (!view.courier || !courierId || !ON_THE_WAY.includes(view.status)) return view.courier;
+    const position = await this.shift.position(courierId);
+    if (!position) return view.courier;
+    const etaMinutes = view.status === 'PICKED_UP' ? travelMinutes(haversineMeters(position, view)) : null;
+    return { ...view.courier, ...position, etaMinutes };
   }
 
   private async findByKey(clientId: string, idempotencyKey: string): Promise<OrderView | null> {
@@ -204,6 +225,8 @@ function toView(order: OrderWithItems): OrderView {
     fxRate: order.fxRate,
     acceptDeadline: order.acceptDeadline,
     historyId: String(order.history[0]?.id ?? 0n),
+    courier: order.courier && { name: order.courier.name, lat: null, lng: null, etaMinutes: null },
+    courierEarning: null,
     items: order.items.map(
       (item): OrderItemView => ({
         name: item.name,
