@@ -5,8 +5,13 @@ type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 
 const NO_REFRESH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
 
+const apiBaseURL =
+  process.env.NODE_ENV === 'development' && typeof window !== 'undefined'
+    ? `${window.location.protocol}//${window.location.hostname}:4000`
+    : process.env.NEXT_PUBLIC_API_URL;
+
 export const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: apiBaseURL,
   withCredentials: true,
 });
 
