@@ -28,7 +28,22 @@ export type OrderView = {
   displayCurrency: string;
   fxRate: number | null;
   acceptDeadline: Date | null;
+  historyId: string;
   items: OrderItemView[];
+  createdAt: Date;
+};
+
+export type OrderListItemView = {
+  id: string;
+  number: number;
+  status: OrderStatus;
+  restaurant: { name: string; slug: string; imageUrl: string | null };
+  itemsCount: number;
+  total: number;
+  refundedTotal: number;
+  displayCurrency: string;
+  fxRate: number | null;
+  acceptDeadline: Date | null;
   createdAt: Date;
 };
 

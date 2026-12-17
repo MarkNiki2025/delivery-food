@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
 import { isUUID } from 'class-validator';
 import type { Response } from 'express';
@@ -8,10 +8,12 @@ import type { Quote } from '@/api/pricing/pricing.types.js';
 import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { AppException } from '@/common/errors/app.exception.js';
+import type { CursorPage } from '@/common/pagination/cursor.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
+import { ListOrdersDto } from './dto/list-orders.dto.js';
 import { QuoteDto } from './dto/quote.dto.js';
 import { OrdersService } from './orders.service.js';
-import type { OrderView, PlacedOrderView } from './orders.types.js';
+import type { OrderListItemView, OrderView, PlacedOrderView } from './orders.types.js';
 
 @ApiTags('orders')
 @ApiBearerAuth()
@@ -49,6 +51,12 @@ export class OrdersController {
   @HttpCode(HttpStatus.OK)
   cancel(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<OrderView> {
     return this.orders.cancel(user, id);
+  }
+
+  @Get()
+  @Roles('CLIENT')
+  list(@CurrentUser() user: AuthUser, @Query() query: ListOrdersDto): Promise<CursorPage<OrderListItemView>> {
+    return this.orders.listOwn(user, query);
   }
 
   @Get(':id')

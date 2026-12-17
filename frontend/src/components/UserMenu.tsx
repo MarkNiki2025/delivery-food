@@ -1,6 +1,6 @@
 "use client";
 
-import { BanknoteIcon, LogOutIcon, UserIcon } from "lucide-react";
+import { BanknoteIcon, LogOutIcon, ReceiptIcon, UserIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { buttonVariants } from "@/components/ui/button";
@@ -62,6 +62,12 @@ export function UserMenu() {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {user.role === "CLIENT" && (
+          <DropdownMenuItem render={<Link href="/orders" />}>
+            <ReceiptIcon />
+            {t("common.pages.orders")}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <BanknoteIcon />

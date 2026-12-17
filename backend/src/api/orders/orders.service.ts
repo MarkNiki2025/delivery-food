@@ -7,15 +7,18 @@ import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
 import type { PromoError } from '@/api/promo-codes/promo-rules.js';
 import { RefundsService } from '@/api/refunds/refunds.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
+import { afterCursor, type CursorPage, toCursorPage } from '@/common/pagination/cursor.js';
 import { Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
+import type { ListOrdersDto } from './dto/list-orders.dto.js';
 import { transition } from './order-state-machine.js';
-import type { OrderItemView, OrderView, PlacedOrderView } from './orders.types.js';
+import type { OrderItemView, OrderListItemView, OrderView, PlacedOrderView } from './orders.types.js';
 
 const ORDER_WITH_ITEMS = {
   items: { orderBy: { sortOrder: 'asc' } },
   restaurant: { select: { name: true, lat: true, lng: true } },
+  history: { orderBy: { id: 'desc' }, take: 1, select: { id: true } },
 } satisfies Prisma.OrderInclude;
 
 type OrderWithItems = Prisma.OrderGetPayload<{ include: typeof ORDER_WITH_ITEMS }>;
@@ -68,6 +71,39 @@ export class OrdersService {
     });
     if (refund) await this.refunds.send(refund);
     return this.findVisible(user, id);
+  }
+
+  async listOwn(user: AuthUser, query: ListOrdersDto): Promise<CursorPage<OrderListItemView>> {
+    const rows = await this.prisma.order.findMany({
+      where: {
+        clientId: user.id,
+        ...(query.status && { status: { in: query.status } }),
+        ...afterCursor(query.cursor),
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: query.limit + 1,
+      select: {
+        id: true,
+        number: true,
+        status: true,
+        total: true,
+        refundedTotal: true,
+        displayCurrency: true,
+        fxRate: true,
+        acceptDeadline: true,
+        createdAt: true,
+        restaurant: { select: { name: true, slug: true, imageUrl: true } },
+        items: { select: { quantity: true } },
+      },
+    });
+    const page = toCursorPage(rows, query.limit);
+    return {
+      items: page.items.map(({ items, ...order }) => ({
+        ...order,
+        itemsCount: items.reduce((sum, item) => sum + item.quantity, 0),
+      })),
+      nextCursor: page.nextCursor,
+    };
   }
 
   async findVisible(user: AuthUser, id: string): Promise<OrderView> {
@@ -167,6 +203,7 @@ function toView(order: OrderWithItems): OrderView {
     displayCurrency: order.displayCurrency,
     fxRate: order.fxRate,
     acceptDeadline: order.acceptDeadline,
+    historyId: String(order.history[0]?.id ?? 0n),
     items: order.items.map(
       (item): OrderItemView => ({
         name: item.name,

@@ -92,3 +92,21 @@ export type Order = {
 };
 
 export type OrderPayment = { clientSecret: string };
+
+export type OrderListItem = {
+  id: string;
+  number: number;
+  status: OrderStatus;
+  restaurant: { name: string; slug: string; imageUrl: string | null };
+  itemsCount: number;
+  total: number;
+  refundedTotal: number;
+  displayCurrency: string;
+  fxRate: number | null;
+  acceptDeadline?: string | null;
+  createdAt: string;
+};
+
+export type OrderListParams = { status: OrderStatus[]; cursor?: string; limit?: number };
+
+export type OrderListPage = { items: OrderListItem[]; nextCursor: string | null };

@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Badge } from '@/components/ui/badge';
+import { OrderStatusBadge } from '@/components/OrderStatusBadge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { orderQuery } from '@/entities/order/order.queries';
@@ -67,9 +67,7 @@ export function OrderScreen() {
     <main className={`mx-auto flex flex-col gap-4 px-4 py-6 ${payable ? 'max-w-5xl' : 'max-w-3xl'}`}>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">{t('title', { number: order.number })}</h1>
-        <Badge variant={order.status === 'CANCELLED' ? 'destructive' : 'secondary'}>
-          {t(`status.${order.status}`)}
-        </Badge>
+        <OrderStatusBadge status={order.status} />
       </div>
       {refunded > 0 && (
         <p
