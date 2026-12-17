@@ -8,6 +8,13 @@
     "system": "System"
   },
   "language": "Language",
+  "currency": {
+    "label": "Currency",
+    "UAH": "Hryvnia",
+    "PLN": "Złoty",
+    "EUR": "Euro",
+    "USD": "US dollar"
+  },
   "pages": {
     "restaurants": "Restaurants",
     "orders": "My orders",

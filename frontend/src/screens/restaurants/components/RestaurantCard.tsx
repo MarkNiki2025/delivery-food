@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import type { Cuisine, RestaurantCard as RestaurantCardData } from '@/entities/restaurant/restaurant.types';
 import { Link } from '@/i18n/navigation';
+import { useMoney } from '@/features/currency/hooks/useMoney';
 import { cn } from '@/shared/lib/utils';
 
 const COVER_BY_CUISINE: Record<Cuisine, string> = {
@@ -19,25 +20,19 @@ const COVER_BY_CUISINE: Record<Cuisine, string> = {
   MEXICAN: 'from-yellow-200 to-amber-500',
 };
 
-const KOPECKS_IN_HRYVNIA = 100;
 const METERS_IN_KM = 1000;
 
 export function RestaurantCard({ restaurant }: { restaurant: RestaurantCardData }) {
   const t = useTranslations('catalog');
   const format = useFormatter();
+  const money = useMoney();
   const unavailable = !restaurant.isOpen || !restaurant.isAcceptingOrders;
   const rating = format.number(restaurant.ratingAvg, { maximumFractionDigits: 1 });
 
   const fee =
     restaurant.deliveryFee === null
       ? null
-      : format.number(restaurant.deliveryFee / KOPECKS_IN_HRYVNIA, {
-          style: 'currency',
-          currency: 'UAH',
-          currencyDisplay: 'narrowSymbol',
-          maximumFractionDigits: 2,
-          minimumFractionDigits: 0,
-        });
+      : money(restaurant.deliveryFee);
   const distance =
     restaurant.distanceM === null
       ? null

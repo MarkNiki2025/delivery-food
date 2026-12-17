@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { MenuItem } from '@/entities/restaurant/restaurant.types';
 import { cn } from '@/shared/lib/utils';
-import { useMoney } from '../hooks/useMoney';
+import { useMoney } from '@/features/currency/hooks/useMoney';
 
 type MenuItemRowProps = { item: MenuItem; onAdd?: (item: MenuItem) => void };
 

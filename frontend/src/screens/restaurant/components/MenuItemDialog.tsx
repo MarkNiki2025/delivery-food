@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { MenuItem, OptionGroup } from '@/entities/restaurant/restaurant.types';
 import type { CartLineDraft } from '@/features/cart/cart.types';
-import { useMoney } from '../hooks/useMoney';
+import { useMoney } from '@/features/currency/hooks/useMoney';
 
 const MAX_QUANTITY = 50;
 

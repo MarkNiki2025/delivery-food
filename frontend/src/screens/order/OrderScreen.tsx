@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { orderQuery } from '@/entities/order/order.queries';
 import type { OrderStatus } from '@/entities/order/order.types';
 import { toApiError } from '@/shared/api/api-error';
-import { useMoney } from '@/screens/restaurant/hooks/useMoney';
+import { useMoney } from '@/features/currency/hooks/useMoney';
 import { CancelOrderButton } from './components/CancelOrderButton';
 import { PaymentPanel } from './components/PaymentPanel';
 
