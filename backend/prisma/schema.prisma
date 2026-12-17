@@ -30,6 +30,8 @@ model User {
   restaurant       Restaurant?
   promoRedemptions PromoRedemption[]
   orders           Order[]
+  refunds          Refund[]
+  adminActions     AdminAction[]
 
   @@index([createdAt, id])
 }
@@ -218,6 +220,8 @@ model Order {
   deliveryFee      Int
   discount         Int
   total            Int
+  refundedTotal    Int                  @default(0)
+  paidAt           DateTime?
   promoCodeId      String?
   idempotencyKey   String
   createdAt        DateTime             @default(now())
@@ -228,6 +232,8 @@ model Order {
   items            OrderItem[]
   history          OrderStatusHistory[]
   promoRedemption  PromoRedemption?
+  payments         Payment[]
+  refunds          Refund[]
 
   @@unique([clientId, idempotencyKey])
   @@index([clientId, createdAt, id])
@@ -262,4 +268,76 @@ model OrderStatusHistory {
   order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId, id])
+}
+
+enum PaymentType {
+  ORDER
+  TIP
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELED
+}
+
+enum RefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+model Payment {
+  id                    String        @id @default(uuid())
+  orderId               String
+  type                  PaymentType
+  stripePaymentIntentId String        @unique
+  amount                Int
+  status                PaymentStatus @default(PENDING)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  order                 Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  refunds               Refund[]
+
+  @@unique([orderId, type])
+  @@index([status, createdAt])
+}
+
+model Refund {
+  id             String       @id @default(uuid())
+  orderId        String
+  paymentId      String
+  stripeRefundId String?      @unique
+  amount         Int
+  reason         String
+  status         RefundStatus @default(PENDING)
+  createdById    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  order          Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  payment        Payment      @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  createdBy      User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+}
+
+model StripeEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+}
+
+model AdminAction {
+  id         String   @id @default(uuid())
+  adminId    String
+  action     String
+  targetType String
+  targetId   String
+  payload    Json
+  createdAt  DateTime @default(now())
+  admin      User     @relation(fields: [adminId], references: [id])
+
+  @@index([targetType, targetId, createdAt])
+  @@index([createdAt, id])
 }
