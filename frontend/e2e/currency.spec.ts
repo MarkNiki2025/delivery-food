@@ -14,8 +14,8 @@ test('currency chosen in the account menu is applied to prices and survives relo
   await page.getByRole('button', { name: 'Олена' }).click();
   await page.getByRole('menuitem', { name: 'Валюта' }).click();
   await page.getByRole('menuitemradio', { name: /Євро/ }).click();
-  await expect(page.getByText(/Доставка .*€/).first()).toBeVisible();
+  await expect(page.getByText(/Доставка ≈\s\d+,\d{2}\s€/).first()).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText(/Доставка .*€/).first()).toBeVisible();
+  await expect(page.getByText(/Доставка ≈\s\d+,\d{2}\s€/).first()).toBeVisible();
 });

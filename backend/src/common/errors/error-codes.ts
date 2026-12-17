@@ -31,6 +31,7 @@ export type ErrorCode =
   | 'INVALID_FILE'
   | 'FILE_TOO_LARGE'
   | 'GEOCODER_UNAVAILABLE'
+  | 'FX_UNAVAILABLE'
   | 'INVALID_TRANSITION'
   | 'INTERNAL';
 
