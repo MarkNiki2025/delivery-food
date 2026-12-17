@@ -27,4 +27,10 @@ describe('validateEnv', () => {
   it('refuses a live stripe key', () => {
     expect(() => validateEnv({ ...BASE, STRIPE_SECRET_KEY: 'sk_live_123' })).toThrow('STRIPE_SECRET_KEY');
   });
+
+  it('runs payment jobs unless they are switched off with the word false', () => {
+    expect(validateEnv(BASE).PAYMENT_JOBS_ENABLED).toBe(true);
+    expect(validateEnv({ ...BASE, PAYMENT_JOBS_ENABLED: 'true' }).PAYMENT_JOBS_ENABLED).toBe(true);
+    expect(validateEnv({ ...BASE, PAYMENT_JOBS_ENABLED: 'false' }).PAYMENT_JOBS_ENABLED).toBe(false);
+  });
 });

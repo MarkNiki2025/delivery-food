@@ -33,7 +33,7 @@ test('changing the address on checkout recalculates the order', async ({ page })
   await page.getByLabel('Пароль').fill(SEED_PASSWORD);
   await page.getByRole('button', { name: 'Увійти' }).click();
   await expect(page).toHaveURL('/restaurants');
-  await page.goto('/r/napoli-pizza');
+  await page.goto('/restaurants/napoli-pizza');
   await page.getByRole('button', { name: 'Додати «Cola 0.5» у кошик' }).click();
   await page.goto('/checkout');
   const summary = page.getByRole('region', { name: 'Підсумок' });

@@ -106,7 +106,7 @@ function PaymentForm({ amount, onPaid }: PaymentFormProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <PaymentElement options={{ layout: 'tabs', wallets: { applePay: 'never', googlePay: 'never' } }} />
+      <PaymentElement options={{ layout: 'tabs', wallets: { applePay: 'never', googlePay: 'never', link: 'never' } }} />
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <LockIcon className="size-3.5" aria-hidden />
         {t('note')}
