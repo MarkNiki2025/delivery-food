@@ -47,5 +47,15 @@
   "listLoadError": "Couldn't load your orders",
   "loadMore": "Show more",
   "itemsCount": "{count, plural, one {# item} other {# items}}",
-  "refundedShort": "Refunded {amount}"
+  "refundedShort": "Refunded {amount}",
+  "listTitle": "#{number} · {amount}",
+  "columns": {
+    "awaitingRestaurant": "Waiting for restaurant",
+    "preparing": "Being prepared",
+    "delivering": "On the way"
+  },
+  "history": "History",
+  "noActive": "No active orders",
+  "acceptWithin": "Restaurant accepts within {time}",
+  "columnEmpty": "Empty"
 }

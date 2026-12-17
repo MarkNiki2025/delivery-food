@@ -103,7 +103,10 @@ export type OrderListItem = {
   refundedTotal: number;
   displayCurrency: string;
   fxRate: number | null;
+  acceptDeadline?: string | null;
   createdAt: string;
 };
+
+export type OrderListParams = { status: OrderStatus[]; cursor?: string; limit?: number };
 
 export type OrderListPage = { items: OrderListItem[]; nextCursor: string | null };

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const SEED_PASSWORD = process.env.SEED_PASSWORD ?? '';
 
-test('client finds a new order in my orders and opens it', async ({ page }) => {
+test('new order waits in the first column and disappears from my orders after cancelling', async ({ page }) => {
   if (!SEED_PASSWORD) throw new Error('SEED_PASSWORD is not set');
   await page.goto('/login');
   await page.getByLabel('Email').fill('olena@quickbite.test');
@@ -22,8 +22,16 @@ test('client finds a new order in my orders and opens it', async ({ page }) => {
   await page.getByRole('button', { name: 'Олена' }).click();
   await page.getByRole('menuitem', { name: 'Мої замовлення' }).click();
   await expect(page).toHaveURL('/orders');
-  const row = page.getByRole('link', { name: new RegExp(`Sakura.*${number} ·`) });
+  const awaiting = page.getByRole('region', { name: /Очікують закладу/ });
+  const row = awaiting.getByRole('link', { name: new RegExp(`${number} ·.*Sakura`) });
   await expect(row).toContainText('Очікує оплати');
   await row.click();
   await expect(page).toHaveURL(orderUrl.replace(/^https?:\/\/[^/]+/, ''));
+
+  await page.getByRole('button', { name: 'Скасувати замовлення' }).click();
+  await page.getByRole('button', { name: 'Так, скасувати' }).click();
+  await expect(page.getByText('Скасовано')).toBeVisible();
+  await page.goto('/orders');
+  await expect(page.getByRole('heading', { name: 'Мої замовлення' })).toBeVisible();
+  await expect(page.getByRole('link', { name: new RegExp(`${number} ·`) })).toHaveCount(0);
 });
