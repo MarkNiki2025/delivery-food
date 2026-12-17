@@ -124,6 +124,7 @@ describe('orders', () => {
       itemsCount: 3,
       refundedTotal: 0,
       displayCurrency: 'UAH',
+      acceptDeadline: null,
     });
     const second = await http()
       .get('/orders')
@@ -131,6 +132,12 @@ describe('orders', () => {
       .set(as('olena'))
       .expect(200);
     expect(second.body).toEqual({ items: [expect.objectContaining({ id: created[0] })], nextCursor: null });
+    await ctx.prisma.order.update({ where: { id: created[1] }, data: { status: 'DELIVERED' } });
+    const history = await http().get('/orders').query({ status: 'DELIVERED' }).set(as('olena')).expect(200);
+    expect(history.body.items.map((item: { id: string }) => item.id)).toEqual([created[1]]);
+    const active = await http().get('/orders').query({ status: 'CREATED,PAID' }).set(as('olena')).expect(200);
+    expect(active.body.items.map((item: { id: string }) => item.id)).toEqual([created[2], created[0]]);
+    await http().get('/orders').query({ status: 'LOST' }).set(as('olena')).expect(400);
     await http().get('/orders').set(as('napoli')).expect(403);
   });
 

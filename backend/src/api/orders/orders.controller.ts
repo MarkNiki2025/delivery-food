@@ -8,9 +8,9 @@ import type { Quote } from '@/api/pricing/pricing.types.js';
 import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { AppException } from '@/common/errors/app.exception.js';
-import { CursorQueryDto } from '@/common/pagination/cursor-query.dto.js';
 import type { CursorPage } from '@/common/pagination/cursor.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
+import { ListOrdersDto } from './dto/list-orders.dto.js';
 import { QuoteDto } from './dto/quote.dto.js';
 import { OrdersService } from './orders.service.js';
 import type { OrderListItemView, OrderView, PlacedOrderView } from './orders.types.js';
@@ -55,7 +55,7 @@ export class OrdersController {
 
   @Get()
   @Roles('CLIENT')
-  list(@CurrentUser() user: AuthUser, @Query() query: CursorQueryDto): Promise<CursorPage<OrderListItemView>> {
+  list(@CurrentUser() user: AuthUser, @Query() query: ListOrdersDto): Promise<CursorPage<OrderListItemView>> {
     return this.orders.listOwn(user, query);
   }
 

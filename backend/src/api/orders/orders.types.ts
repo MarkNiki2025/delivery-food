@@ -42,6 +42,7 @@ export type OrderListItemView = {
   refundedTotal: number;
   displayCurrency: string;
   fxRate: number | null;
+  acceptDeadline: Date | null;
   createdAt: Date;
 };
 

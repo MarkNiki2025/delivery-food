@@ -7,11 +7,11 @@ import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
 import type { PromoError } from '@/api/promo-codes/promo-rules.js';
 import { RefundsService } from '@/api/refunds/refunds.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
-import type { CursorQueryDto } from '@/common/pagination/cursor-query.dto.js';
 import { afterCursor, type CursorPage, toCursorPage } from '@/common/pagination/cursor.js';
 import { Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
+import type { ListOrdersDto } from './dto/list-orders.dto.js';
 import { transition } from './order-state-machine.js';
 import type { OrderItemView, OrderListItemView, OrderView, PlacedOrderView } from './orders.types.js';
 
@@ -72,9 +72,13 @@ export class OrdersService {
     return this.findVisible(user, id);
   }
 
-  async listOwn(user: AuthUser, query: CursorQueryDto): Promise<CursorPage<OrderListItemView>> {
+  async listOwn(user: AuthUser, query: ListOrdersDto): Promise<CursorPage<OrderListItemView>> {
     const rows = await this.prisma.order.findMany({
-      where: { clientId: user.id, ...afterCursor(query.cursor) },
+      where: {
+        clientId: user.id,
+        ...(query.status && { status: { in: query.status } }),
+        ...afterCursor(query.cursor),
+      },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: query.limit + 1,
       select: {
@@ -85,6 +89,7 @@ export class OrdersService {
         refundedTotal: true,
         displayCurrency: true,
         fxRate: true,
+        acceptDeadline: true,
         createdAt: true,
         restaurant: { select: { name: true, slug: true, imageUrl: true } },
         items: { select: { quantity: true } },
