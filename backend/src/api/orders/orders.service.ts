@@ -12,7 +12,10 @@ import { CreateOrderDto } from './dto/create-order.dto.js';
 import { transition } from './order-state-machine.js';
 import type { OrderItemView, OrderView, PlacedOrderView } from './orders.types.js';
 
-const ORDER_WITH_ITEMS = { items: { orderBy: { sortOrder: 'asc' } } } satisfies Prisma.OrderInclude;
+const ORDER_WITH_ITEMS = {
+  items: { orderBy: { sortOrder: 'asc' } },
+  restaurant: { select: { name: true, lat: true, lng: true } },
+} satisfies Prisma.OrderInclude;
 
 type OrderWithItems = Prisma.OrderGetPayload<{ include: typeof ORDER_WITH_ITEMS }>;
 
@@ -144,6 +147,7 @@ function toView(order: OrderWithItems): OrderView {
     number: order.number,
     status: order.status,
     restaurantId: order.restaurantId,
+    restaurant: order.restaurant,
     addressText: order.addressText,
     addressApartment: order.addressApartment,
     addressComment: order.addressComment,

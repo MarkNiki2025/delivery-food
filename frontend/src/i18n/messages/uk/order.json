@@ -11,7 +11,9 @@
     "CANCELLED": "Скасовано",
     "REJECTED": "Відхилено"
   },
-  "mapPlaceholder": "Тут буде мапа замовлення",
+  "mapUnavailable": "Карта тимчасово недоступна",
+  "mapRestaurant": "Заклад",
+  "mapAddress": "Ваша адреса",
   "items": "Склад замовлення",
   "total": "Разом",
   "apartment": "кв. {value}",
