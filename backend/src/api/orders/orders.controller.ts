@@ -11,7 +11,7 @@ import { AppException } from '@/common/errors/app.exception.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { QuoteDto } from './dto/quote.dto.js';
 import { OrdersService } from './orders.service.js';
-import type { OrderView } from './orders.types.js';
+import type { OrderView, PlacedOrderView } from './orders.types.js';
 
 @ApiTags('orders')
 @ApiBearerAuth()
@@ -37,7 +37,7 @@ export class OrdersController {
     @Headers('idempotency-key') key: string | undefined,
     @Body() dto: CreateOrderDto,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<OrderView> {
+  ): Promise<PlacedOrderView> {
     if (!key || !isUUID(key)) throw new AppException('IDEMPOTENCY_KEY_REQUIRED', HttpStatus.BAD_REQUEST);
     const { order, created } = await this.orders.create(user, key, dto);
     res.status(created ? HttpStatus.CREATED : HttpStatus.OK);
