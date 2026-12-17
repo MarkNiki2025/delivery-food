@@ -5,6 +5,7 @@ import { APP_GUARD, Reflector } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from '@/api/auth/auth.module.js';
+import { CourierShiftModule } from '@/api/courier-shift/courier-shift.module.js';
 import { RealtimeModule } from '@/api/realtime/realtime.module.js';
 import { CabinetOrdersModule } from '@/api/cabinet-orders/cabinet-orders.module.js';
 import { CabinetMenuModule } from '@/api/cabinet-menu/cabinet-menu.module.js';
@@ -83,6 +84,7 @@ const reflector = new Reflector();
     CabinetMenuModule,
     CabinetOrdersModule,
     RealtimeModule,
+    CourierShiftModule,
     OrdersModule,
     GeoModule,
     FxModule,
