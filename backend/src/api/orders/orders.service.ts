@@ -18,6 +18,7 @@ import type { OrderItemView, OrderListItemView, OrderView, PlacedOrderView } fro
 const ORDER_WITH_ITEMS = {
   items: { orderBy: { sortOrder: 'asc' } },
   restaurant: { select: { name: true, lat: true, lng: true } },
+  history: { orderBy: { id: 'desc' }, take: 1, select: { id: true } },
 } satisfies Prisma.OrderInclude;
 
 type OrderWithItems = Prisma.OrderGetPayload<{ include: typeof ORDER_WITH_ITEMS }>;
@@ -202,6 +203,7 @@ function toView(order: OrderWithItems): OrderView {
     displayCurrency: order.displayCurrency,
     fxRate: order.fxRate,
     acceptDeadline: order.acceptDeadline,
+    historyId: String(order.history[0]?.id ?? 0n),
     items: order.items.map(
       (item): OrderItemView => ({
         name: item.name,

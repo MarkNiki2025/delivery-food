@@ -28,6 +28,7 @@ export type OrderView = {
   displayCurrency: string;
   fxRate: number | null;
   acceptDeadline: Date | null;
+  historyId: string;
   items: OrderItemView[];
   createdAt: Date;
 };
