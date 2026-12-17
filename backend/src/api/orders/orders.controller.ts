@@ -44,6 +44,13 @@ export class OrdersController {
     return order;
   }
 
+  @Post(':id/cancel')
+  @Roles('CLIENT')
+  @HttpCode(HttpStatus.OK)
+  cancel(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<OrderView> {
+    return this.orders.cancel(user, id);
+  }
+
   @Get(':id')
   findOne(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<OrderView> {
     return this.orders.findVisible(user, id);

@@ -4,10 +4,12 @@ import { PaymentsService } from '@/api/payments/payments.service.js';
 import { PricingService } from '@/api/pricing/pricing.service.js';
 import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
 import type { PromoError } from '@/api/promo-codes/promo-rules.js';
+import { RefundsService } from '@/api/refunds/refunds.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import { Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
+import { transition } from './order-state-machine.js';
 import type { OrderItemView, OrderView, PlacedOrderView } from './orders.types.js';
 
 const ORDER_WITH_ITEMS = { items: { orderBy: { sortOrder: 'asc' } } } satisfies Prisma.OrderInclude;
@@ -23,6 +25,7 @@ export class OrdersService {
     private readonly pricing: PricingService,
     private readonly promoCodes: PromoCodesService,
     private readonly payments: PaymentsService,
+    private readonly refunds: RefundsService,
   ) {}
 
   async create(user: AuthUser, key: string, dto: CreateOrderDto): Promise<{ order: PlacedOrderView; created: boolean }> {
@@ -41,6 +44,24 @@ export class OrdersService {
       if (winner) return { order: winner, created: false };
       throw error;
     }
+  }
+
+  async cancel(user: AuthUser, id: string): Promise<OrderView> {
+    const order = await this.prisma.order.findFirst({ where: { id, clientId: user.id }, select: { status: true } });
+    if (!order) throw new AppException('NOT_FOUND', HttpStatus.NOT_FOUND);
+    const change = { actor: 'CLIENT' as const, actorId: user.id, reason: 'client_cancelled' };
+    let status = order.status;
+    if (status === 'CREATED' && (await this.payments.cancelBeforePayment(id, change)) === 'paid') status = 'PAID';
+    else if (status === 'CREATED') return this.findVisible(user, id);
+    if (status !== 'PAID') throw new AppException('ORDER_NOT_CANCELLABLE', HttpStatus.CONFLICT, { status });
+
+    const refund = await this.prisma.$transaction(async (tx) => {
+      await transition(tx, { orderId: id, from: 'PAID', to: 'CANCELLED', ...change });
+      await this.promoCodes.release(tx, id);
+      return this.refunds.prepareFull(tx, id, change.reason);
+    });
+    if (refund) await this.refunds.send(refund);
+    return this.findVisible(user, id);
   }
 
   async findVisible(user: AuthUser, id: string): Promise<OrderView> {

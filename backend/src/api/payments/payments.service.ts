@@ -1,8 +1,9 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import Stripe from 'stripe';
 import type { AuthUser } from '@/api/auth/auth.types.js';
-import { transition } from '@/api/orders/order-state-machine.js';
+import { type Actor, transition } from '@/api/orders/order-state-machine.js';
 import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
+import { type PreparedRefund, RefundsService } from '@/api/refunds/refunds.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import { type OrderStatus, Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
@@ -12,7 +13,7 @@ export type PaymentView = { clientSecret: string };
 
 type PayableOrder = { id: string; total: number; status: string };
 
-type LateRefund = { id: string; amount: number; stripePaymentIntentId: string; orderId: string };
+type CancelChange = { actor: Actor; actorId?: string; reason: string };
 
 const RECONCILE_AFTER_MS = 2 * 60_000;
 const CANCEL_UNPAID_AFTER_MS = 30 * 60_000;
@@ -28,6 +29,7 @@ export class PaymentsService {
     private readonly prisma: PrismaService,
     private readonly stripe: StripeService,
     private readonly promoCodes: PromoCodesService,
+    private readonly refunds: RefundsService,
   ) {}
 
   async paymentFor(order: PayableOrder): Promise<PaymentView | null> {
@@ -97,9 +99,10 @@ export class PaymentsService {
           data: { status: 'FAILED' },
         });
       }
+      if (event.type === 'refund.updated') await this.refunds.applyStripeUpdate(tx, event.data.object);
       return null;
     });
-    if (lateRefund) await this.sendRefund(lateRefund);
+    if (lateRefund) await this.refunds.send(lateRefund);
   }
 
   async reconcilePending(): Promise<void> {
@@ -122,12 +125,12 @@ export class PaymentsService {
   async cancelUnpaid(): Promise<void> {
     const orders = await this.prisma.order.findMany({
       where: { status: 'CREATED', createdAt: { lt: new Date(Date.now() - CANCEL_UNPAID_AFTER_MS) } },
-      select: { id: true, payments: { where: { type: 'ORDER' }, select: { stripePaymentIntentId: true } } },
+      select: { id: true },
       orderBy: { createdAt: 'asc' },
       take: SWEEP_BATCH,
     });
     for (const order of orders) {
-      await this.safely(order.id, () => this.cancelOrder(order.id, order.payments[0]?.stripePaymentIntentId));
+      await this.safely(order.id, () => this.cancelBeforePayment(order.id, { actor: 'SYSTEM', reason: 'unpaid' }));
     }
   }
 
@@ -135,21 +138,26 @@ export class PaymentsService {
     const intent = await this.stripe.client.paymentIntents.retrieve(intentId);
     if (intent.status !== 'succeeded') return intent;
     const lateRefund = await this.prisma.$transaction((tx) => this.markOrderPaid(tx, intent));
-    if (lateRefund) await this.sendRefund(lateRefund);
+    if (lateRefund) await this.refunds.send(lateRefund);
     return intent;
   }
 
-  private async cancelOrder(orderId: string, intentId: string | undefined): Promise<void> {
-    if (intentId) {
-      const intent = await this.syncIntent(intentId);
-      if (intent.status === 'succeeded') return;
-      if (intent.status !== 'canceled') await this.stripe.client.paymentIntents.cancel(intentId);
+  async cancelBeforePayment(orderId: string, change: CancelChange): Promise<'cancelled' | 'paid'> {
+    const payment = await this.prisma.payment.findUnique({
+      where: { orderId_type: { orderId, type: 'ORDER' } },
+      select: { stripePaymentIntentId: true },
+    });
+    if (payment) {
+      const intent = await this.syncIntent(payment.stripePaymentIntentId);
+      if (intent.status === 'succeeded') return 'paid';
+      if (intent.status !== 'canceled') await this.stripe.client.paymentIntents.cancel(payment.stripePaymentIntentId);
     }
     await this.prisma.$transaction(async (tx) => {
-      await transition(tx, { orderId, from: 'CREATED', to: 'CANCELLED', actor: 'SYSTEM', reason: 'unpaid' });
+      await transition(tx, { orderId, from: 'CREATED', to: 'CANCELLED', ...change });
       await tx.payment.updateMany({ where: { orderId, type: 'ORDER' }, data: { status: 'CANCELED' } });
       await this.promoCodes.release(tx, orderId);
     });
+    return 'cancelled';
   }
 
   private async safely(target: string, work: () => Promise<unknown>): Promise<void> {
@@ -160,7 +168,7 @@ export class PaymentsService {
     }
   }
 
-  async markOrderPaid(tx: Prisma.TransactionClient, intent: Stripe.PaymentIntent): Promise<LateRefund | null> {
+  async markOrderPaid(tx: Prisma.TransactionClient, intent: Stripe.PaymentIntent): Promise<PreparedRefund | null> {
     const payment = await tx.payment.findUnique({ where: { stripePaymentIntentId: intent.id } });
     if (!payment) {
       this.logger.warn({ paymentIntentId: intent.id }, 'Payment intent is not known');
@@ -185,12 +193,7 @@ export class PaymentsService {
       return null;
     }
     if (order.status !== 'CANCELLED' || order.refundedTotal > 0) return null;
-
-    const refund = await tx.refund.create({
-      data: { orderId: payment.orderId, paymentId: payment.id, amount: payment.amount, reason: 'late_payment' },
-    });
-    await tx.order.update({ where: { id: payment.orderId }, data: { refundedTotal: { increment: payment.amount } } });
-    return { id: refund.id, amount: refund.amount, stripePaymentIntentId: intent.id, orderId: payment.orderId };
+    return this.refunds.prepareFull(tx, payment.orderId, 'late_payment');
   }
 
   private verify(rawBody: Buffer | undefined, signature: string | undefined): Stripe.Event {
@@ -199,26 +202,6 @@ export class PaymentsService {
       return this.stripe.constructEvent(rawBody, signature);
     } catch {
       throw new AppException('WEBHOOK_SIGNATURE_INVALID', HttpStatus.BAD_REQUEST);
-    }
-  }
-
-  private async sendRefund(refund: LateRefund): Promise<void> {
-    try {
-      const sent = await this.stripe.client.refunds.create(
-        { payment_intent: refund.stripePaymentIntentId, amount: refund.amount },
-        { idempotencyKey: `refund:${refund.id}` },
-      );
-      if (sent.status === 'failed' || sent.status === 'canceled') throw new Error(`Refund ${sent.id} is ${sent.status}`);
-      await this.prisma.refund.update({
-        where: { id: refund.id },
-        data: { stripeRefundId: sent.id, status: sent.status === 'succeeded' ? 'SUCCEEDED' : 'PENDING' },
-      });
-    } catch (error) {
-      this.logger.error({ refundId: refund.id, err: error }, 'Refund failed');
-      await this.prisma.$transaction([
-        this.prisma.refund.update({ where: { id: refund.id }, data: { status: 'FAILED' } }),
-        this.prisma.order.update({ where: { id: refund.orderId }, data: { refundedTotal: { decrement: refund.amount } } }),
-      ]);
     }
   }
 }
