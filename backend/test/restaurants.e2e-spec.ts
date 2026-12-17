@@ -2,6 +2,7 @@ import request from 'supertest';
 import { deliveryFee } from '@/common/utils/delivery.js';
 import { seed } from '../prisma/seed.js';
 import { createTestApp } from './utils/create-test-app.js';
+import { useRealisticHours } from './utils/opening-hours.js';
 import { resetDb } from './utils/reset-db.js';
 
 type Card = {
@@ -41,6 +42,7 @@ describe('restaurants', () => {
     ctx = await createTestApp();
     await resetDb(ctx.prisma);
     await seed(ctx.prisma);
+    await useRealisticHours(ctx.prisma);
   });
 
   beforeEach(() => {
