@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   Headers,
@@ -17,6 +18,7 @@ import type { AuthUser } from '@/api/auth/auth.types.js';
 import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
 import { Public } from '@/common/decorators/public.decorator.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
+import { CreateTipDto } from './dto/create-tip.dto.js';
 import { type PaymentView, PaymentsService } from './payments.service.js';
 
 @ApiTags('payments')
@@ -29,6 +31,17 @@ export class PaymentsController {
   @Roles('CLIENT')
   payment(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<PaymentView> {
     return this.payments.clientSecretFor(user, id);
+  }
+
+  @Post('orders/:id/tip')
+  @ApiBearerAuth()
+  @Roles('CLIENT')
+  tip(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateTipDto,
+  ): Promise<PaymentView> {
+    return this.payments.tipFor(user, id, dto.amount);
   }
 
   @Post('payments/webhook')

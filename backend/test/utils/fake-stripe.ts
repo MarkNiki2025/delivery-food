@@ -40,6 +40,12 @@ export function createFakeStripe() {
     return intent;
   });
 
+  const update = vi.fn(async (id: string, params: Stripe.PaymentIntentUpdateParams): Promise<StoredIntent> => {
+    const intent = await retrieve(id);
+    if (params.amount !== undefined) intent.amount = params.amount;
+    return intent;
+  });
+
   const createRefund = vi.fn(async (params: Stripe.RefundCreateParams, _options?: Stripe.RequestOptions) => ({
     id: `re_test_${createRefund.mock.calls.length}`,
     amount: params.amount,
@@ -47,7 +53,7 @@ export function createFakeStripe() {
     status: 'succeeded' as const,
   }));
 
-  Object.assign(service.client.paymentIntents, { create, retrieve, cancel });
+  Object.assign(service.client.paymentIntents, { create, retrieve, cancel, update });
   Object.assign(service.client.refunds, { create: createRefund });
 
   const signed = (event: Record<string, unknown>) => {
@@ -65,13 +71,14 @@ export function createFakeStripe() {
     create.mockClear();
     retrieve.mockClear();
     cancel.mockClear();
+    update.mockClear();
     createRefund.mockClear();
   };
 
   return {
     service,
     intents,
-    paymentIntents: { create, retrieve, cancel },
+    paymentIntents: { create, retrieve, cancel, update },
     refunds: { create: createRefund },
     signed,
     reset,

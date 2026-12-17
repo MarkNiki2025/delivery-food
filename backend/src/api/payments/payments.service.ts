@@ -18,6 +18,7 @@ type CancelChange = { actor: Actor; actorId?: string; reason: string };
 const RECONCILE_AFTER_MS = 2 * 60_000;
 const CANCEL_UNPAID_AFTER_MS = 30 * 60_000;
 const SWEEP_BATCH = 100;
+const TIP_RECONCILE_WINDOW_MS = 24 * 60 * 60_000;
 
 const UNAVAILABLE_ERRORS = new Set(['StripeConnectionError', 'StripeAPIError', 'StripeRateLimitError']);
 
@@ -53,6 +54,64 @@ export class PaymentsService {
     const payment = await this.paymentFor(order);
     if (!payment) throw new AppException('ORDER_NOT_PAYABLE', HttpStatus.CONFLICT, { status: order.status });
     return payment;
+  }
+
+  async tipFor(user: AuthUser, orderId: string, amount: number): Promise<PaymentView> {
+    const order = await this.prisma.order.findFirst({ where: { id: orderId, clientId: user.id }, select: { status: true } });
+    if (!order) throw new AppException('NOT_FOUND', HttpStatus.NOT_FOUND);
+    if (order.status !== 'DELIVERED') {
+      throw new AppException('ORDER_NOT_DELIVERED', HttpStatus.CONFLICT, { status: order.status });
+    }
+    const existing = await this.prisma.payment.findUnique({ where: { orderId_type: { orderId, type: 'TIP' } } });
+    const intent = await this.withStripeLimits(() =>
+      existing ? this.changeTip(existing, amount) : this.createTip(orderId, amount),
+    );
+    if (!intent.client_secret) throw new Error(`Payment intent ${intent.id} has no client secret`);
+    return { clientSecret: intent.client_secret };
+  }
+
+  private async withStripeLimits<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error) {
+      if (error instanceof Stripe.errors.StripeInvalidRequestError && error.code === 'amount_too_small') {
+        throw new AppException('AMOUNT_TOO_SMALL', HttpStatus.UNPROCESSABLE_ENTITY);
+      }
+      throw error;
+    }
+  }
+
+  private async changeTip(
+    payment: { id: string; status: string; amount: number; stripePaymentIntentId: string },
+    amount: number,
+  ): Promise<Stripe.PaymentIntent> {
+    if (payment.status === 'SUCCEEDED') throw new AppException('TIP_ALREADY_PAID', HttpStatus.CONFLICT);
+    const intent = await this.stripe.client.paymentIntents.retrieve(payment.stripePaymentIntentId);
+    if (intent.status === 'succeeded' || intent.status === 'processing') {
+      throw new AppException('TIP_ALREADY_PAID', HttpStatus.CONFLICT);
+    }
+    if (intent.amount === amount) return intent;
+    const updated = await this.stripe.client.paymentIntents.update(intent.id, { amount });
+    await this.prisma.payment.update({ where: { id: payment.id }, data: { amount, status: 'PENDING' } });
+    return updated;
+  }
+
+  private async createTip(orderId: string, amount: number): Promise<Stripe.PaymentIntent> {
+    const intent = await this.stripe.client.paymentIntents.create(
+      {
+        amount,
+        currency: 'uah',
+        automatic_payment_methods: { enabled: true },
+        metadata: { orderId, type: 'TIP' },
+      },
+      { idempotencyKey: `order:${orderId}:tip:${amount}` },
+    );
+    try {
+      await this.prisma.payment.create({ data: { orderId, type: 'TIP', stripePaymentIntentId: intent.id, amount } });
+    } catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error;
+    }
+    return intent;
   }
 
   private async ensureOrderPayment(order: PayableOrder): Promise<PaymentView> {
@@ -108,10 +167,12 @@ export class PaymentsService {
   async reconcilePending(): Promise<void> {
     const payments = await this.prisma.payment.findMany({
       where: {
-        type: 'ORDER',
         status: { in: ['PENDING', 'FAILED'] },
         createdAt: { lt: new Date(Date.now() - RECONCILE_AFTER_MS) },
-        order: { status: 'CREATED' },
+        OR: [
+          { type: 'ORDER', order: { status: 'CREATED' } },
+          { type: 'TIP', createdAt: { gt: new Date(Date.now() - TIP_RECONCILE_WINDOW_MS) } },
+        ],
       },
       select: { stripePaymentIntentId: true },
       orderBy: { createdAt: 'asc' },
