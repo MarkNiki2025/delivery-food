@@ -23,6 +23,7 @@ export type OrderView = {
   deliveryFee: number;
   discount: number;
   total: number;
+  refundedTotal: number;
   items: OrderItemView[];
   createdAt: Date;
 };
