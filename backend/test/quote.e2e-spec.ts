@@ -3,6 +3,7 @@ import request from 'supertest';
 import { deliveryFee } from '@/common/utils/delivery.js';
 import { seed } from '../prisma/seed.js';
 import { createTestApp } from './utils/create-test-app.js';
+import { useRealisticHours } from './utils/opening-hours.js';
 import { resetDb } from './utils/reset-db.js';
 
 const KHRESHCHATYK = { lat: 50.4474, lng: 30.5223 };
@@ -176,6 +177,7 @@ describe('order quote', () => {
   });
 
   it('refuses a closed restaurant', async () => {
+    await useRealisticHours(ctx.prisma);
     vi.setSystemTime(TUESDAY_2330_KYIV);
     tokens.set('olena', await login('olena'));
     const res = await http().post('/orders/quote').set(as('olena')).send(napoliCart()).expect(422);
