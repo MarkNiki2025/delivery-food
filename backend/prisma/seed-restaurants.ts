@@ -40,7 +40,7 @@ type SeedRestaurant = {
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 
-const REGULAR_HOURS = { opensAtMin: 600, closesAtMin: 1320 };
+const REGULAR_HOURS = { opensAtMin: 300, closesAtMin: 1320 };
 
 const pizzaSize: SeedGroup = {
   name: 'Розмір',
@@ -225,7 +225,7 @@ const RESTAURANTS: SeedRestaurant[] = [
     avgPrepMinutes: 25,
     ratingAvg: 4.9,
     ratingCount: 410,
-    hours: { opensAtMin: 660, closesAtMin: 1560 },
+    hours: { opensAtMin: 300, closesAtMin: 1560 },
     menu: [
       {
         name: 'Роли',
