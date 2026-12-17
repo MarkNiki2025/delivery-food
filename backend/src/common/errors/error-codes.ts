@@ -22,6 +22,7 @@ export type ErrorCode =
   | 'INVALID_FILE'
   | 'FILE_TOO_LARGE'
   | 'GEOCODER_UNAVAILABLE'
+  | 'INVALID_TRANSITION'
   | 'INTERNAL';
 
 export const STATUS_TO_CODE: Record<number, ErrorCode> = {
