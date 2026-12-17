@@ -189,7 +189,9 @@ describe('refunds', () => {
     it('cancels a paid order, refunds it in full and frees the promo code', async () => {
       const order = await paidOrder('PIZZA10');
       const res = await http().post(`/orders/${order.id}/cancel`).set(as('olena')).expect(200);
-      expect(res.body.status).toBe('CANCELLED');
+      expect(res.body).toMatchObject({ status: 'CANCELLED', refundedTotal: order.total });
+      const reloaded = await http().get(`/orders/${order.id}`).set(as('olena')).expect(200);
+      expect(reloaded.body.refundedTotal).toBe(order.total);
       const state = await orderState(order.id);
       expect(state.refundedTotal).toBe(order.total);
       expect(state.refunds).toMatchObject([{ amount: order.total, reason: 'client_cancelled', status: 'SUCCEEDED' }]);

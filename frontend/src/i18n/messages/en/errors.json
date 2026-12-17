@@ -23,6 +23,9 @@
   "PAYMENT_UNAVAILABLE": "Payment is temporarily unavailable, try again in a minute",
   "ORDER_NOT_PAYABLE": "This order can no longer be paid",
   "INVALID_TRANSITION": "The order status has already changed, refresh the page",
+  "ORDER_NOT_CANCELLABLE": "This order can no longer be cancelled",
+  "REFUND_FAILED": "The refund failed, we will retry it",
+  "REFUND_EXCEEDS_PAID": "The refund is larger than the amount paid",
   "INTERNAL": "Something went wrong, please try later",
   "NETWORK": "No connection to the server"
 }

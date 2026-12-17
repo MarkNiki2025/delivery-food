@@ -157,6 +157,7 @@ describe('payment reconciliation', () => {
     await processor.registerSchedulers();
     const schedulers = await queue().getJobSchedulers();
     expect(schedulers.map((scheduler) => [scheduler.key, scheduler.every]).sort((a, b) => String(a[0]).localeCompare(String(b[0])))).toEqual([
+      ['accept-timeout', 60_000],
       ['cancel-unpaid', 60_000],
       ['reconcile', 60_000],
     ]);

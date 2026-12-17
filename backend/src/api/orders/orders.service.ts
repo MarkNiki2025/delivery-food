@@ -154,6 +154,8 @@ function toView(order: OrderWithItems): OrderView {
     deliveryFee: order.deliveryFee,
     discount: order.discount,
     total: order.total,
+    refundedTotal: order.refundedTotal,
+    acceptDeadline: order.acceptDeadline,
     items: order.items.map(
       (item): OrderItemView => ({
         name: item.name,

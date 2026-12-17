@@ -27,5 +27,15 @@
     "payNoAmount": "Pay",
     "awaitingTitle": "Payment received",
     "awaiting": "Waiting for bank confirmation…"
+  },
+  "cancel": {
+    "button": "Cancel order",
+    "title": "Cancel order #{number}?",
+    "paid": "{amount} will be refunded to your card automatically. Banks usually take 5–10 days.",
+    "unpaid": "The order is not paid yet, you will not be charged.",
+    "confirm": "Yes, cancel",
+    "keep": "No",
+    "cancelling": "Cancelling…",
+    "refunded": "{amount} refunded to your card. Your bank will credit it within 5–10 days."
   }
 }
