@@ -26,5 +26,6 @@
   "promoApplied": "{code} applied",
   "promoRemove": "Remove promo code {code}",
   "promoDiscount": "Promo {code}",
-  "promoNoLongerValid": "The promo code no longer applies to this order. Remove it to place the order."
+  "promoNoLongerValid": "The promo code no longer applies to this order. Remove it to place the order.",
+  "payInHryvnias": "Paid in hryvnias, your bank converts the amount"
 }

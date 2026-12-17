@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/api/auth/auth.types.js';
+import { FxService } from '@/api/fx/fx.service.js';
 import { PaymentsService } from '@/api/payments/payments.service.js';
 import { PricingService } from '@/api/pricing/pricing.service.js';
 import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
@@ -29,6 +30,7 @@ export class OrdersService {
     private readonly promoCodes: PromoCodesService,
     private readonly payments: PaymentsService,
     private readonly refunds: RefundsService,
+    private readonly fx: FxService,
   ) {}
 
   async create(user: AuthUser, key: string, dto: CreateOrderDto): Promise<{ order: PlacedOrderView; created: boolean }> {
@@ -39,8 +41,9 @@ export class OrdersService {
   private async findOrCreate(user: AuthUser, key: string, dto: CreateOrderDto): Promise<{ order: OrderView; created: boolean }> {
     const existing = await this.findByKey(user.id, key);
     if (existing) return { order: existing, created: false };
+    const currency = await this.fx.snapshot(dto.displayCurrency);
     try {
-      const order = await this.prisma.$transaction((tx) => this.createInTransaction(tx, user, key, dto));
+      const order = await this.prisma.$transaction((tx) => this.createInTransaction(tx, user, key, dto, currency));
       return { order: toView(order), created: true };
     } catch (error) {
       const winner = await this.findByKey(user.id, key);
@@ -93,6 +96,7 @@ export class OrdersService {
     user: AuthUser,
     key: string,
     dto: CreateOrderDto,
+    currency: { displayCurrency: string; fxRate: number | null },
   ): Promise<OrderWithItems> {
     const quote = await this.pricing.quote(user.id, dto, tx);
     if (quote.promo && !quote.promo.applied) {
@@ -119,6 +123,7 @@ export class OrdersService {
         discount: quote.discount,
         total: quote.total,
         promoCodeId: promoCode?.id,
+        ...currency,
         items: {
           create: quote.lines.map((line, index) => ({
             menuItemId: line.menuItemId,
@@ -159,6 +164,8 @@ function toView(order: OrderWithItems): OrderView {
     discount: order.discount,
     total: order.total,
     refundedTotal: order.refundedTotal,
+    displayCurrency: order.displayCurrency,
+    fxRate: order.fxRate,
     acceptDeadline: order.acceptDeadline,
     items: order.items.map(
       (item): OrderItemView => ({

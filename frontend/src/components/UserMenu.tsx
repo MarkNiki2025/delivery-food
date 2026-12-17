@@ -2,6 +2,7 @@
 
 import { BanknoteIcon, LogOutIcon, UserIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -31,6 +32,10 @@ export function UserMenu() {
   const currency = useCurrencyStore((state) => state.currency);
   const setCurrency = useCurrencyStore((state) => state.setCurrency);
   const symbol = useCurrencySymbol();
+
+  useEffect(() => {
+    void useCurrencyStore.persist.rehydrate();
+  }, []);
 
   if (status === "loading") return <Skeleton className="h-8 w-20" />;
 

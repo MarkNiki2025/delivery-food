@@ -8,6 +8,7 @@ import { AuthModule } from '@/api/auth/auth.module.js';
 import { CabinetOrdersModule } from '@/api/cabinet-orders/cabinet-orders.module.js';
 import { CabinetMenuModule } from '@/api/cabinet-menu/cabinet-menu.module.js';
 import { CabinetRestaurantModule } from '@/api/cabinet-restaurant/cabinet-restaurant.module.js';
+import { FxModule } from '@/api/fx/fx.module.js';
 import { GeoModule } from '@/api/geo/geo.module.js';
 import { HealthModule } from '@/api/health/health.module.js';
 import { OrdersModule } from '@/api/orders/orders.module.js';
@@ -82,6 +83,7 @@ const reflector = new Reflector();
     CabinetOrdersModule,
     OrdersModule,
     GeoModule,
+    FxModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

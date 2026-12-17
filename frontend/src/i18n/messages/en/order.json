@@ -39,5 +39,6 @@
     "keep": "No",
     "cancelling": "Cancelling…",
     "refunded": "{amount} refunded to your card. Your bank will credit it within 5–10 days."
-  }
+  },
+  "payInHryvnias": "Paid in hryvnias, your bank converts the amount"
 }

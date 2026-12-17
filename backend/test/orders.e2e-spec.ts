@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
+import { RedisService } from '@/infra/redis/redis.service.js';
 import { seed } from '../prisma/seed.js';
 import { createClientTokens, tokenFor } from './utils/auth-as.js';
 import { createTestApp } from './utils/create-test-app.js';
@@ -97,6 +98,15 @@ describe('orders', () => {
     const history = await ctx.prisma.orderStatusHistory.findMany({ where: { orderId: res.body.id } });
     expect(history).toHaveLength(1);
     expect(history[0]).toMatchObject({ from: null, to: 'CREATED', actorRole: 'CLIENT' });
+  });
+
+  it('remembers the display currency with the server rate and keeps money in UAH', async () => {
+    const fx = { base: 'UAH', date: '2026-12-15', rates: { PLN: 10.8696, EUR: 48.5583, USD: 45.3275 }, updatedAt: '' };
+    await ctx.app.get(RedisService).client.set('fx:rates', JSON.stringify(fx));
+    const inHryvnias = await createOrder('olena', randomUUID()).expect(201);
+    const res = await createOrder('olena', randomUUID(), napoliOrder({ displayCurrency: 'EUR' })).expect(201);
+    expect(res.body).toMatchObject({ displayCurrency: 'EUR', fxRate: 48.5583, total: inHryvnias.body.total });
+    expect(inHryvnias.body).toMatchObject({ displayCurrency: 'UAH', fxRate: null });
   });
 
   it('keeps the price snapshot after the menu changes', async () => {

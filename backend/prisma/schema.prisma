@@ -208,45 +208,39 @@ enum OrderStatus {
 }
 
 model Order {
-  id                String               @id @default(uuid())
-  number            Int                  @unique @default(autoincrement())
-  clientId          String
-  restaurantId      String
-  status            OrderStatus          @default(CREATED)
-  addressText       String
-  addressApartment  String?
-  addressComment    String?
-  lat               Float
-  lng               Float
-  distanceM         Int
-  subtotal          Int
-  deliveryFee       Int
-  discount          Int
-  total             Int
-  refundedTotal     Int                  @default(0)
-  paidAt            DateTime?
-  acceptDeadline    DateTime?
-  courierId         String?
-  courierEarning    Int?
-  dispatchStartedAt DateTime?
-  assignedAt        DateTime?
-  pickedUpAt        DateTime?
-  deliveredAt       DateTime?
-  promoCodeId       String?
-  idempotencyKey    String
-  createdAt         DateTime             @default(now())
-  updatedAt         DateTime             @updatedAt
-  client            User                 @relation("ClientOrders", fields: [clientId], references: [id])
-  courier           User?                @relation("CourierOrders", fields: [courierId], references: [id])
-  activeCourier     CourierProfile?
-  offers            DeliveryOffer[]
-  restaurant        Restaurant           @relation(fields: [restaurantId], references: [id])
-  promoCode         PromoCode?           @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
-  items             OrderItem[]
-  history           OrderStatusHistory[]
-  promoRedemption   PromoRedemption?
-  payments          Payment[]
-  refunds           Refund[]
+  id               String               @id @default(uuid())
+  number           Int                  @unique @default(autoincrement())
+  clientId         String
+  restaurantId     String
+  status           OrderStatus          @default(CREATED)
+  addressText      String
+  addressApartment String?
+  addressComment   String?
+  lat              Float
+  lng              Float
+  distanceM        Int
+  subtotal         Int
+  deliveryFee      Int
+  discount         Int
+  total            Int
+  refundedTotal    Int                  @default(0)
+  displayCurrency  String               @default("UAH")
+  fxRate           Float?
+  paidAt           DateTime?
+  acceptDeadline   DateTime?
+  promoCodeId      String?
+  idempotencyKey   String
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  client           User                 @relation(fields: [clientId], references: [id])
+  restaurant       Restaurant           @relation(fields: [restaurantId], references: [id])
+  promoCode        PromoCode?           @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  items            OrderItem[]
+  history          OrderStatusHistory[]
+  promoRedemption  PromoRedemption?
+  payments         Payment[]
+  refunds          Refund[]
+
 
   @@unique([clientId, idempotencyKey])
   @@index([clientId, createdAt, id])
