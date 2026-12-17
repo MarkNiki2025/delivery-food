@@ -67,9 +67,15 @@ describe('orders', () => {
     const { addressText: _text, addressApartment: _apartment, addressComment: _comment, ...cart } = napoliOrder();
     const quote = await http().post('/orders/quote').set(as('olena')).send(cart).expect(200);
     const res = await createOrder('olena', randomUUID()).expect(201);
+    const restaurant = await ctx.prisma.restaurant.findUniqueOrThrow({ where: { slug: 'napoli-pizza' } });
     expect(res.body).toMatchObject({
       status: 'CREATED',
       restaurantId: ids.get('napoli'),
+      restaurant: {
+        name: restaurant.name,
+        lat: restaurant.lat,
+        lng: restaurant.lng,
+      },
       addressText: 'Хрещатик, 22',
       addressApartment: '15',
       subtotal: quote.body.subtotal,
