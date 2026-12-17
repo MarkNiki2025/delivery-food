@@ -13,7 +13,7 @@ export function Header() {
 
   return (
     <header className="border-b bg-card">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 ">
         <Link
           href="/restaurants"
           className="flex items-center gap-2 rounded-md text-xl font-bold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"

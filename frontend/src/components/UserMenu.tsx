@@ -35,10 +35,10 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={buttonVariants({ variant: "outline", size: "sm" })}
+        className={buttonVariants({ variant: "outline", size: "xs" })}
       >
         <UserIcon />
-        <span className="max-w-32 truncate">{user.name}</span>
+        <span className="hidden max-w-32 truncate md:inline desktop-only">{user.name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuGroup>
