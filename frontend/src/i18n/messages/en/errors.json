@@ -26,6 +26,8 @@
   "ORDER_NOT_CANCELLABLE": "This order can no longer be cancelled",
   "REFUND_FAILED": "The refund failed, we will retry it",
   "REFUND_EXCEEDS_PAID": "The refund is larger than the amount paid",
+  "COURIER_OFFLINE": "You are offline, start your shift first",
+  "COURIER_HAS_ACTIVE_ORDER": "Deliver your current order first",
   "INTERNAL": "Something went wrong, please try later",
   "NETWORK": "No connection to the server"
 }

@@ -1,0 +1,48 @@
+{
+  "title": "Restaurant orders",
+  "columns": {
+    "PAID": "New",
+    "PREPARING": "Preparing",
+    "READY": "Ready"
+  },
+  "empty": {
+    "PAID": "No new orders",
+    "PREPARING": "Nothing is being prepared",
+    "READY": "No ready orders"
+  },
+  "card": {
+    "title": "#{number} · {amount}",
+    "acceptWithin": "Accept within {time}",
+    "waitingCourier": "Waiting for courier",
+    "searchingCourier": "Looking for a courier"
+  },
+  "actions": {
+    "accept": "Accept",
+    "reject": "Reject",
+    "ready": "Ready"
+  },
+  "reject": {
+    "title": "Reject order #{number}?",
+    "description": "The customer gets a full refund.",
+    "reasonLabel": "Reason",
+    "commentLabel": "Comment",
+    "commentRequired": "Describe the reason",
+    "commentTooLong": "At most {max} characters",
+    "confirm": "Reject",
+    "rejecting": "Rejecting…",
+    "keep": "Cancel"
+  },
+  "reasons": {
+    "OUT_OF_STOCK": "Out of ingredients",
+    "TOO_BUSY": "Kitchen is too busy",
+    "CLOSING": "Closing soon",
+    "OTHER": "Other reason"
+  },
+  "toast": {
+    "newOrder": "New order #{number}",
+    "rejected": "Order rejected, the customer was refunded",
+    "changed": "The order has already changed"
+  },
+  "loadError": "Couldn't load orders",
+  "retry": "Try again"
+}

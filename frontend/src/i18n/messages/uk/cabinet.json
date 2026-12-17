@@ -1,0 +1,48 @@
+{
+  "title": "Замовлення закладу",
+  "columns": {
+    "PAID": "Нові",
+    "PREPARING": "Готуються",
+    "READY": "Готові"
+  },
+  "empty": {
+    "PAID": "Нових замовлень немає",
+    "PREPARING": "Нічого не готується",
+    "READY": "Готових замовлень немає"
+  },
+  "card": {
+    "title": "№{number} · {amount}",
+    "acceptWithin": "Прийняти за {time}",
+    "waitingCourier": "Чекає кур’єра",
+    "searchingCourier": "Шукаємо кур’єра"
+  },
+  "actions": {
+    "accept": "Прийняти",
+    "reject": "Відхилити",
+    "ready": "Готово"
+  },
+  "reject": {
+    "title": "Відхилити замовлення №{number}?",
+    "description": "Клієнт отримає повне повернення коштів.",
+    "reasonLabel": "Причина",
+    "commentLabel": "Коментар",
+    "commentRequired": "Опишіть причину",
+    "commentTooLong": "Не довше {max} символів",
+    "confirm": "Відхилити",
+    "rejecting": "Відхиляємо…",
+    "keep": "Скасувати"
+  },
+  "reasons": {
+    "OUT_OF_STOCK": "Немає інгредієнтів",
+    "TOO_BUSY": "Кухня перевантажена",
+    "CLOSING": "Заклад зачиняється",
+    "OTHER": "Інша причина"
+  },
+  "toast": {
+    "newOrder": "Нове замовлення №{number}",
+    "rejected": "Замовлення відхилено, кошти повернуто клієнту",
+    "changed": "Замовлення вже змінилось"
+  },
+  "loadError": "Не вдалося завантажити замовлення",
+  "retry": "Спробувати ще"
+}

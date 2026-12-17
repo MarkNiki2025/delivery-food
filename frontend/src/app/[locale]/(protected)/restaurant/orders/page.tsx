@@ -1,7 +1,7 @@
-import { PlaceholderScreen } from '@/screens/placeholder/PlaceholderScreen';
+import { RestaurantOrdersScreen } from '@/screens/restaurant-orders/RestaurantOrdersScreen';
 
 export const instant = false;
 
 export default function Page() {
-  return <PlaceholderScreen titleKey="restaurantOrders" stage={3} />;
+  return <RestaurantOrdersScreen />;
 }

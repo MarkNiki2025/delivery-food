@@ -87,6 +87,7 @@ export type Order = {
   refundedTotal: number;
   displayCurrency: string;
   fxRate: number | null;
+  acceptDeadline: string | null;
   items: OrderItem[];
   createdAt: string;
 };
