@@ -1,5 +1,5 @@
 import { api } from '@/shared/api/api';
-import type { CreateOrderRequest, Order, Quote, QuoteRequest } from './order.types';
+import type { CreateOrderRequest, Order, OrderPayment, Quote, QuoteRequest } from './order.types';
 
 export async function quoteOrder(body: QuoteRequest): Promise<Quote> {
   const { data } = await api.post<Quote>('/orders/quote', body);
@@ -13,5 +13,10 @@ export async function createOrder(body: CreateOrderRequest, idempotencyKey: stri
 
 export async function getOrder(id: string): Promise<Order> {
   const { data } = await api.get<Order>(`/orders/${encodeURIComponent(id)}`);
+  return data;
+}
+
+export async function getOrderPayment(id: string): Promise<OrderPayment> {
+  const { data } = await api.get<OrderPayment>(`/orders/${encodeURIComponent(id)}/payment`);
   return data;
 }

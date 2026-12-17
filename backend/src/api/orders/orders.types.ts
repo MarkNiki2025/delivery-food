@@ -26,3 +26,5 @@ export type OrderView = {
   items: OrderItemView[];
   createdAt: Date;
 };
+
+export type PlacedOrderView = OrderView & { payment: { clientSecret: string } | null };

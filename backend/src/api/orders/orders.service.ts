@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/api/auth/auth.types.js';
+import { PaymentsService } from '@/api/payments/payments.service.js';
 import { PricingService } from '@/api/pricing/pricing.service.js';
 import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
 import type { PromoError } from '@/api/promo-codes/promo-rules.js';
@@ -7,7 +8,7 @@ import { AppException } from '@/common/errors/app.exception.js';
 import { Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
-import type { OrderItemView, OrderView } from './orders.types.js';
+import type { OrderItemView, OrderView, PlacedOrderView } from './orders.types.js';
 
 const ORDER_WITH_ITEMS = { items: { orderBy: { sortOrder: 'asc' } } } satisfies Prisma.OrderInclude;
 
@@ -21,9 +22,15 @@ export class OrdersService {
     private readonly prisma: PrismaService,
     private readonly pricing: PricingService,
     private readonly promoCodes: PromoCodesService,
+    private readonly payments: PaymentsService,
   ) {}
 
-  async create(user: AuthUser, key: string, dto: CreateOrderDto): Promise<{ order: OrderView; created: boolean }> {
+  async create(user: AuthUser, key: string, dto: CreateOrderDto): Promise<{ order: PlacedOrderView; created: boolean }> {
+    const { order, created } = await this.findOrCreate(user, key, dto);
+    return { order: { ...order, payment: await this.payments.paymentFor(order) }, created };
+  }
+
+  private async findOrCreate(user: AuthUser, key: string, dto: CreateOrderDto): Promise<{ order: OrderView; created: boolean }> {
     const existing = await this.findByKey(user.id, key);
     if (existing) return { order: existing, created: false };
     try {
