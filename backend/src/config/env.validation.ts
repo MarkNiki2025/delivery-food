@@ -63,6 +63,13 @@ class EnvironmentVariables {
   @IsBoolean()
   PAYMENT_JOBS_ENABLED: boolean = true;
 
+  @Transform(({ obj }: { obj: Record<string, unknown> }) => {
+    const raw = obj.DISPATCH_JOBS_ENABLED;
+    return raw === undefined || raw === true || raw === 'true';
+  })
+  @IsBoolean()
+  DISPATCH_JOBS_ENABLED: boolean = true;
+
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL: string = 'info';
 }
