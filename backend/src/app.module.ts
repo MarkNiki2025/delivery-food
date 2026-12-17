@@ -17,6 +17,7 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { validateEnv } from '@/config/env.validation.js';
 import { PrismaModule } from '@/infra/prisma/prisma.module.js';
+import { QueueModule } from '@/infra/queue/queue.module.js';
 import { RedisThrottlerStorage } from '@/infra/redis/redis-throttler.storage.js';
 import { RedisModule } from '@/infra/redis/redis.module.js';
 import { RedisService } from '@/infra/redis/redis.service.js';
@@ -54,6 +55,7 @@ const reflector = new Reflector();
     RedisModule,
     StorageModule,
     StripeModule,
+    QueueModule,
     ThrottlerModule.forRootAsync({
       inject: [ConfigService, RedisService],
       useFactory: (config: ConfigService, redis: RedisService) => ({

@@ -18,4 +18,13 @@ export class PromoCodesService {
       WHERE id = ${args.promoCodeId} AND "usedCount" < "usageLimit"`;
     if (updated === 0) throw new AppException('PROMO_LIMIT_REACHED', HttpStatus.CONFLICT);
   }
+
+  async release(tx: Prisma.TransactionClient, orderId: string): Promise<void> {
+    const redemption = await tx.promoRedemption.findUnique({ where: { orderId } });
+    if (!redemption) return;
+    await tx.promoRedemption.delete({ where: { id: redemption.id } });
+    await tx.$executeRaw`
+      UPDATE "PromoCode" SET "usedCount" = "usedCount" - 1
+      WHERE id = ${redemption.promoCodeId} AND "usedCount" > 0`;
+  }
 }

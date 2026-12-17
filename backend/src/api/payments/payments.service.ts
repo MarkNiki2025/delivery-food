@@ -2,6 +2,7 @@ import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import Stripe from 'stripe';
 import type { AuthUser } from '@/api/auth/auth.types.js';
 import { transition } from '@/api/orders/order-state-machine.js';
+import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import { type OrderStatus, Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
@@ -13,6 +14,10 @@ type PayableOrder = { id: string; total: number; status: string };
 
 type LateRefund = { id: string; amount: number; stripePaymentIntentId: string; orderId: string };
 
+const RECONCILE_AFTER_MS = 2 * 60_000;
+const CANCEL_UNPAID_AFTER_MS = 30 * 60_000;
+const SWEEP_BATCH = 100;
+
 const UNAVAILABLE_ERRORS = new Set(['StripeConnectionError', 'StripeAPIError', 'StripeRateLimitError']);
 
 @Injectable()
@@ -22,6 +27,7 @@ export class PaymentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly stripe: StripeService,
+    private readonly promoCodes: PromoCodesService,
   ) {}
 
   async paymentFor(order: PayableOrder): Promise<PaymentView | null> {
@@ -94,6 +100,64 @@ export class PaymentsService {
       return null;
     });
     if (lateRefund) await this.sendRefund(lateRefund);
+  }
+
+  async reconcilePending(): Promise<void> {
+    const payments = await this.prisma.payment.findMany({
+      where: {
+        type: 'ORDER',
+        status: { in: ['PENDING', 'FAILED'] },
+        createdAt: { lt: new Date(Date.now() - RECONCILE_AFTER_MS) },
+        order: { status: 'CREATED' },
+      },
+      select: { stripePaymentIntentId: true },
+      orderBy: { createdAt: 'asc' },
+      take: SWEEP_BATCH,
+    });
+    for (const payment of payments) {
+      await this.safely(payment.stripePaymentIntentId, () => this.syncIntent(payment.stripePaymentIntentId));
+    }
+  }
+
+  async cancelUnpaid(): Promise<void> {
+    const orders = await this.prisma.order.findMany({
+      where: { status: 'CREATED', createdAt: { lt: new Date(Date.now() - CANCEL_UNPAID_AFTER_MS) } },
+      select: { id: true, payments: { where: { type: 'ORDER' }, select: { stripePaymentIntentId: true } } },
+      orderBy: { createdAt: 'asc' },
+      take: SWEEP_BATCH,
+    });
+    for (const order of orders) {
+      await this.safely(order.id, () => this.cancelOrder(order.id, order.payments[0]?.stripePaymentIntentId));
+    }
+  }
+
+  private async syncIntent(intentId: string): Promise<Stripe.PaymentIntent> {
+    const intent = await this.stripe.client.paymentIntents.retrieve(intentId);
+    if (intent.status !== 'succeeded') return intent;
+    const lateRefund = await this.prisma.$transaction((tx) => this.markOrderPaid(tx, intent));
+    if (lateRefund) await this.sendRefund(lateRefund);
+    return intent;
+  }
+
+  private async cancelOrder(orderId: string, intentId: string | undefined): Promise<void> {
+    if (intentId) {
+      const intent = await this.syncIntent(intentId);
+      if (intent.status === 'succeeded') return;
+      if (intent.status !== 'canceled') await this.stripe.client.paymentIntents.cancel(intentId);
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await transition(tx, { orderId, from: 'CREATED', to: 'CANCELLED', actor: 'SYSTEM', reason: 'unpaid' });
+      await tx.payment.updateMany({ where: { orderId, type: 'ORDER' }, data: { status: 'CANCELED' } });
+      await this.promoCodes.release(tx, orderId);
+    });
+  }
+
+  private async safely(target: string, work: () => Promise<unknown>): Promise<void> {
+    try {
+      await work();
+    } catch (error) {
+      this.logger.error({ target, err: error }, 'Payment sweep step failed');
+    }
   }
 
   async markOrderPaid(tx: Prisma.TransactionClient, intent: Stripe.PaymentIntent): Promise<LateRefund | null> {

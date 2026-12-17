@@ -1,5 +1,5 @@
-import { plainToInstance } from 'class-transformer';
-import { IsIn, IsInt, IsNotEmpty, IsString, IsUrl, Matches, Max, Min, validateSync } from 'class-validator';
+import { plainToInstance, Transform } from 'class-transformer';
+import { IsBoolean, IsIn, IsInt, IsNotEmpty, IsString, IsUrl, Matches, Max, Min, validateSync } from 'class-validator';
 
 class EnvironmentVariables {
   @IsIn(['development', 'production', 'test'])
@@ -55,6 +55,13 @@ class EnvironmentVariables {
 
   @Matches(/^whsec_\w+$/, { message: 'STRIPE_WEBHOOK_SECRET must look like whsec_...' })
   STRIPE_WEBHOOK_SECRET: string;
+
+  @Transform(({ obj }: { obj: Record<string, unknown> }) => {
+    const raw = obj.PAYMENT_JOBS_ENABLED;
+    return raw === undefined || raw === true || raw === 'true';
+  })
+  @IsBoolean()
+  PAYMENT_JOBS_ENABLED: boolean = true;
 
   @IsIn(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   LOG_LEVEL: string = 'info';
