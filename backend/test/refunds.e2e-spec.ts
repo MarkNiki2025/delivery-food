@@ -118,7 +118,7 @@ describe('refunds', () => {
       const order = await paidOrder();
       const amount = Math.ceil(order.total * 0.6);
       const results = await Promise.all([refund(order.id, { amount, reason: 'a' }), refund(order.id, { amount, reason: 'b' })]);
-      expect(results.map((res) => res.status).sort()).toEqual([201, 409]);
+      expect(results.map((res) => res.status).sort((a, b) => a - b)).toEqual([201, 409]);
       expect(results.find((res) => res.status === 409)!.body.code).toBe('REFUND_EXCEEDS_PAID');
       expect((await orderState(order.id)).refundedTotal).toBe(amount);
     });
@@ -228,7 +228,7 @@ describe('refunds', () => {
         http().post(`/orders/${order.id}/cancel`).set(as('olena')),
         http().post(`/orders/${order.id}/cancel`).set(as('olena')),
       ]);
-      expect(results.map((res) => res.status).sort()).toEqual([200, 409]);
+      expect(results.map((res) => res.status).sort((a, b) => a - b)).toEqual([200, 409]);
       expect(ctx.stripe.refunds.create).toHaveBeenCalledTimes(1);
       expect((await orderState(order.id)).refundedTotal).toBe(order.total);
     });
