@@ -6,6 +6,14 @@ import { type SeedOptions, seedRestaurants } from './seed-restaurants.js';
 
 type SeedUser = { email: string; name: string; role: Role };
 
+const COURIER_VEHICLES: Record<string, string> = {
+  'maksym@quickbite.test': 'bicycle',
+  'ihor@quickbite.test': 'scooter',
+  'andrii@quickbite.test': 'car',
+  'oksana@quickbite.test': 'bicycle',
+  'taras@quickbite.test': 'scooter',
+};
+
 const USERS: SeedUser[] = [
   { email: 'admin@quickbite.test', name: 'Адмін', role: Role.ADMIN },
   { email: 'olena@quickbite.test', name: 'Олена', role: Role.CLIENT },
@@ -37,6 +45,11 @@ export async function seed(prisma: PrismaClient, options: SeedOptions = {}): Pro
       create: { ...user, passwordHash },
     });
     userIds.set(saved.email, saved.id);
+  }
+
+  for (const [email, vehicle] of Object.entries(COURIER_VEHICLES)) {
+    const userId = userIds.get(email)!;
+    await prisma.courierProfile.upsert({ where: { userId }, update: { vehicle }, create: { userId, vehicle } });
   }
 
   await seedRestaurants(prisma, userIds, options);
