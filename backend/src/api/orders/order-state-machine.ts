@@ -4,7 +4,7 @@ import type { OrderStatus, OrderStatusHistory, Prisma, Role } from '@/generated/
 
 export type Actor = Role | 'SYSTEM';
 
-type Transition = { orderId: string; from: OrderStatus; to: OrderStatus; actor: Actor; actorId?: string; reason?: string };
+type Transition = { orderId: string; from: OrderStatus; to: OrderStatus; actor: Actor; actorId?: string; reason?: string; comment?: string };
 
 const ADMIN_CANCELLABLE: OrderStatus[] = ['ACCEPTED', 'PREPARING', 'READY', 'PICKED_UP'];
 
@@ -37,6 +37,7 @@ export async function transition(tx: Prisma.TransactionClient, change: Transitio
       actorRole: actor === 'SYSTEM' ? null : actor,
       actorId: change.actorId,
       reason: change.reason,
+      comment: change.comment,
     },
   });
 }

@@ -222,6 +222,7 @@ model Order {
   total            Int
   refundedTotal    Int                  @default(0)
   paidAt           DateTime?
+  acceptDeadline   DateTime?
   promoCodeId      String?
   idempotencyKey   String
   createdAt        DateTime             @default(now())
@@ -264,6 +265,7 @@ model OrderStatusHistory {
   actorId   String?
   actorRole Role?
   reason    String?
+  comment   String?
   createdAt DateTime     @default(now())
   order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
 

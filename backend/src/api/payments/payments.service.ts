@@ -18,6 +18,7 @@ type CancelChange = { actor: Actor; actorId?: string; reason: string };
 const RECONCILE_AFTER_MS = 2 * 60_000;
 const CANCEL_UNPAID_AFTER_MS = 30 * 60_000;
 const SWEEP_BATCH = 100;
+const ACCEPT_WITHIN_MS = 3 * 60_000;
 const TIP_RECONCILE_WINDOW_MS = 24 * 60 * 60_000;
 
 const UNAVAILABLE_ERRORS = new Set(['StripeConnectionError', 'StripeAPIError', 'StripeRateLimitError']);
@@ -195,6 +196,25 @@ export class PaymentsService {
     }
   }
 
+  async cancelNotAccepted(): Promise<void> {
+    const orders = await this.prisma.order.findMany({
+      where: { status: 'PAID', acceptDeadline: { lt: new Date() } },
+      select: { id: true },
+      orderBy: { acceptDeadline: 'asc' },
+      take: SWEEP_BATCH,
+    });
+    for (const order of orders) {
+      await this.safely(order.id, async () => {
+        const refund = await this.prisma.$transaction(async (tx) => {
+          await transition(tx, { orderId: order.id, from: 'PAID', to: 'CANCELLED', actor: 'SYSTEM', reason: 'accept_timeout' });
+          await this.promoCodes.release(tx, order.id);
+          return this.refunds.prepareFull(tx, order.id, 'accept_timeout');
+        });
+        if (refund) await this.refunds.send(refund);
+      });
+    }
+  }
+
   private async syncIntent(intentId: string): Promise<Stripe.PaymentIntent> {
     const intent = await this.stripe.client.paymentIntents.retrieve(intentId);
     if (intent.status !== 'succeeded') return intent;
@@ -250,7 +270,11 @@ export class PaymentsService {
     `;
     if (order.status === 'CREATED') {
       await transition(tx, { orderId: payment.orderId, from: 'CREATED', to: 'PAID', actor: 'SYSTEM', reason: 'payment_succeeded' });
-      await tx.order.update({ where: { id: payment.orderId }, data: { paidAt: new Date() } });
+      const paidAt = new Date();
+      await tx.order.update({
+        where: { id: payment.orderId },
+        data: { paidAt, acceptDeadline: new Date(paidAt.getTime() + ACCEPT_WITHIN_MS) },
+      });
       return null;
     }
     if (order.status !== 'CANCELLED' || order.refundedTotal > 0) return null;

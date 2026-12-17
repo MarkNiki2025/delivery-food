@@ -24,6 +24,7 @@ export type OrderView = {
   discount: number;
   total: number;
   refundedTotal: number;
+  acceptDeadline: Date | null;
   items: OrderItemView[];
   createdAt: Date;
 };
