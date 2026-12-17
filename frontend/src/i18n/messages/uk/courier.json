@@ -1,0 +1,40 @@
+{
+  "title": "Кур’єр",
+  "shift": {
+    "online": "На лінії",
+    "offline": "Поза лінією",
+    "goOnline": "Вийти на лінію",
+    "goOffline": "Вийти з лінії",
+    "locationSentAgo": "Позиція оновлена {seconds} с тому",
+    "noGeo": "Без геолокації ми не можемо пропонувати замовлення поруч",
+    "retryGeo": "Спробувати ще",
+    "hasActiveOrder": "Доставте поточне замовлення, щоб вийти з лінії",
+    "locationPending": "Отримуємо геопозицію…"
+  },
+  "waiting": {
+    "title": "Чекаємо замовлення",
+    "hint": "Як тільки з’явиться підходяще замовлення поруч, ми покажемо його тут"
+  },
+  "offer": {
+    "toRestaurant": "До закладу {distance}",
+    "toCustomer": "Доставка {distance}",
+    "earning": "Заробіток {amount}",
+    "accept": "Прийняти",
+    "decline": "Відхилити",
+    "expired": "Пропозиція прострочена",
+    "accepting": "Приймаємо…",
+    "title": "Нове замовлення №{number}"
+  },
+  "active": {
+    "title": "Замовлення №{number}",
+    "restaurant": "Заклад",
+    "customer": "Клієнт",
+    "pickUp": "Забрав",
+    "pickUpDisabled": "Заклад ще готує",
+    "deliver": "Доставив",
+    "confirmDeliver": "Підтвердити доставку замовлення №{number}?",
+    "delivered": "Доставлено, +{amount}"
+  },
+  "loadError": "Не вдалося завантажити дані кур’єра",
+  "retry": "Спробувати ще"
+}

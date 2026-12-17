@@ -57,5 +57,6 @@
   "history": "Історія",
   "noActive": "Активних замовлень немає",
   "acceptWithin": "Заклад прийме за {time}",
-  "columnEmpty": "Порожньо"
+  "columnEmpty": "Порожньо",
+  "mapCourier": "Кур’єр"
 }

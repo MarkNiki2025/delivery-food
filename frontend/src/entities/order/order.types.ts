@@ -85,6 +85,7 @@ export type Order = {
   discount: number;
   total: number;
   refundedTotal: number;
+  courierEarning: number | null;
   displayCurrency: string;
   fxRate: number | null;
   acceptDeadline: string | null;
