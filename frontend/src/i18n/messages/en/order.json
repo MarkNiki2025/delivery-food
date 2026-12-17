@@ -40,5 +40,12 @@
     "cancelling": "Cancelling…",
     "refunded": "{amount} refunded to your card. Your bank will credit it within 5–10 days."
   },
-  "payInHryvnias": "Paid in hryvnias, your bank converts the amount"
+  "payInHryvnias": "Paid in hryvnias, your bank converts the amount",
+  "myOrders": "My orders",
+  "empty": "You haven't ordered anything yet",
+  "emptyAction": "Browse restaurants",
+  "listLoadError": "Couldn't load your orders",
+  "loadMore": "Show more",
+  "itemsCount": "{count, plural, one {# item} other {# items}}",
+  "refundedShort": "Refunded {amount}"
 }
