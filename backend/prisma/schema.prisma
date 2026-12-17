@@ -29,7 +29,10 @@ model User {
   refreshTokens    RefreshToken[]
   restaurant       Restaurant?
   promoRedemptions PromoRedemption[]
-  orders           Order[]
+  orders           Order[]           @relation("ClientOrders")
+  courierOrders    Order[]           @relation("CourierOrders")
+  courierProfile   CourierProfile?
+  deliveryOffers   DeliveryOffer[]
   refunds          Refund[]
   adminActions     AdminAction[]
 
@@ -238,9 +241,11 @@ model Order {
   payments         Payment[]
   refunds          Refund[]
 
+
   @@unique([clientId, idempotencyKey])
   @@index([clientId, createdAt, id])
   @@index([restaurantId, status])
+  @@index([status, courierId])
 }
 
 model OrderItem {
@@ -344,4 +349,35 @@ model AdminAction {
 
   @@index([targetType, targetId, createdAt])
   @@index([createdAt, id])
+}
+
+model CourierProfile {
+  userId        String   @id
+  vehicle       String
+  isOnline      Boolean  @default(false)
+  activeOrderId String?  @unique
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeOrder   Order?   @relation(fields: [activeOrderId], references: [id], onDelete: SetNull)
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+model DeliveryOffer {
+  id        String      @id @default(uuid())
+  orderId   String
+  courierId String
+  status    OfferStatus @default(PENDING)
+  expiresAt DateTime
+  createdAt DateTime    @default(now())
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courier   User        @relation(fields: [courierId], references: [id], onDelete: Cascade)
+
+  @@index([courierId, status])
+  @@index([orderId, status])
 }
