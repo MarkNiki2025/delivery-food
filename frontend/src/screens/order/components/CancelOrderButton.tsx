@@ -13,13 +13,13 @@ import {
 } from '@/components/ui/dialog';
 import type { Order } from '@/entities/order/order.types';
 import { toApiError } from '@/shared/api/api-error';
-import { useMoney } from '@/features/currency/hooks/useMoney';
+import { useHryvnias } from '@/features/currency/hooks/useMoney';
 import { useCancelOrder } from '../hooks/useCancelOrder';
 
 export function CancelOrderButton({ order }: { order: Order }) {
   const t = useTranslations('order.cancel');
   const tErrors = useTranslations('errors');
-  const money = useMoney();
+  const money = useHryvnias();
   const [open, setOpen] = useState(false);
   const cancel = useCancelOrder(order.id, () => setOpen(false));
   const failure = cancel.error ? toApiError(cancel.error) : null;

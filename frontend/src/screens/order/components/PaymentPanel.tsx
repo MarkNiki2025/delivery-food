@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { orderPaymentQuery } from '@/entities/order/order.queries';
 import { toApiError } from '@/shared/api/api-error';
 import { getStripe } from '@/shared/lib/stripe';
-import { useMoney } from '@/features/currency/hooks/useMoney';
+import { useHryvnias } from '@/features/currency/hooks/useMoney';
 import { STRIPE_FONTS, useStripeAppearance } from '../hooks/useStripeAppearance';
 
 type PaymentPanelProps = { orderId: string; amount: number; onPaid: () => void };
@@ -81,7 +81,7 @@ type PaymentFormProps = { amount: number; onPaid: () => void };
 
 function PaymentForm({ amount, onPaid }: PaymentFormProps) {
   const t = useTranslations('order.payment');
-  const money = useMoney();
+  const money = useHryvnias();
   const stripe = useStripe();
   const elements = useElements();
   const [paying, setPaying] = useState(false);

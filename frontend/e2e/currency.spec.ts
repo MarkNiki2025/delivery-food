@@ -18,4 +18,14 @@ test('currency chosen in the account menu is applied to prices and survives relo
 
   await page.reload();
   await expect(page.getByText(/Доставка ≈\s\d+,\d{2}\s€/).first()).toBeVisible();
+
+  await page.goto('/restaurants/sakura');
+  await page.getByRole('button', { name: 'Додати «Місо» у кошик' }).click();
+  await page.goto('/checkout');
+  await expect(page.getByText(/149\s₴\s\(≈\s\d+,\d{2}\s€\)/)).toBeVisible();
+  await expect(page.getByText('Оплата в гривнях за курсом вашого банку')).toBeVisible();
+  await page.getByRole('button', { name: 'Оформити замовлення' }).click();
+  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
+  await expect(page.getByText(/149\s₴\s\(≈\s\d+,\d{2}\s€\)/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Сплатити 149\s₴/ })).toBeVisible();
 });

@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useMoney } from '@/features/currency/hooks/useMoney';
+import { useApproxMoney, useCurrentRate, useHryvnias } from '@/features/currency/hooks/useMoney';
 import type { Quote } from '@/entities/order/order.types';
 import { toApiError } from '@/shared/api/api-error';
 
@@ -34,7 +34,9 @@ export function OrderSummary({
   const t = useTranslations('checkout');
   const tErrors = useTranslations('errors');
   const format = useFormatter();
-  const money = useMoney();
+  const money = useHryvnias();
+  const { currency, rate } = useCurrentRate();
+  const approx = useApproxMoney(currency, rate)(quote?.total ?? 0);
   const quoteFailure = quoteError ? toApiError(quoteError) : null;
   const submitFailure = submitError ? toApiError(submitError) : null;
   const promoInvalid = quote?.promo?.applied === false;
@@ -110,9 +112,13 @@ export function OrderSummary({
             )}
             <div className="flex justify-between border-t pt-2 text-base font-bold">
               <dt>{t('total')}</dt>
-              <dd>{money(quote.total)}</dd>
+              <dd>
+                {money(quote.total)}
+                {approx && <span className="font-normal text-muted-foreground"> ({approx})</span>}
+              </dd>
             </div>
           </dl>
+          {approx && <p className="text-sm text-muted-foreground">{t('payInHryvnias')}</p>}
           <p className="text-sm text-muted-foreground">{t('eta', { minutes: quote.etaMinutes })}</p>
         </div>
       )}

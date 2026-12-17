@@ -1,4 +1,5 @@
-import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { DISPLAY_CURRENCIES, type DisplayCurrency } from '@/api/fx/fx.service.js';
 import { QuoteDto } from './quote.dto.js';
 
 export class CreateOrderDto extends QuoteDto {
@@ -16,4 +17,8 @@ export class CreateOrderDto extends QuoteDto {
   @IsString()
   @MaxLength(300)
   addressComment?: string;
+
+  @IsOptional()
+  @IsIn(DISPLAY_CURRENCIES)
+  displayCurrency?: DisplayCurrency;
 }

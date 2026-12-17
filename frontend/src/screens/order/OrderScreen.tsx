@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { orderQuery } from '@/entities/order/order.queries';
 import type { OrderStatus } from '@/entities/order/order.types';
 import { toApiError } from '@/shared/api/api-error';
-import { useMoney } from '@/features/currency/hooks/useMoney';
+import { useApproxMoney, useHryvnias } from '@/features/currency/hooks/useMoney';
 import { CancelOrderButton } from './components/CancelOrderButton';
 import { PaymentPanel } from './components/PaymentPanel';
 
@@ -25,7 +25,7 @@ const OrderMap = dynamic(() => import('@/screens/order/components/OrderMap').the
 
 export function OrderScreen() {
   const t = useTranslations('order');
-  const money = useMoney();
+  const money = useHryvnias();
   const { id } = useParams<{ id: string }>();
   const [awaitingPayment, setAwaitingPayment] = useState(false);
   const query = useQuery({
@@ -34,6 +34,7 @@ export function OrderScreen() {
       awaitingPayment && current.state.data?.status === 'CREATED' ? PAYMENT_POLL_MS : false,
   });
   const markPaid = useCallback(() => setAwaitingPayment(true), []);
+  const approx = useApproxMoney(query.data?.displayCurrency ?? 'UAH', query.data?.fxRate);
 
   if (query.isPending) {
     return (
@@ -103,8 +104,14 @@ export function OrderScreen() {
             </ul>
             <p className="flex justify-between border-t pt-3 font-bold">
               <span>{t('total')}</span>
-              <span>{money(order.total)}</span>
+              <span>
+                {money(order.total)}
+                {approx(order.total) && (
+                  <span className="font-normal text-muted-foreground"> ({approx(order.total)})</span>
+                )}
+              </span>
             </p>
+            {approx(order.total) && <p className="text-sm text-muted-foreground">{t('payInHryvnias')}</p>}
             <p className="text-sm text-muted-foreground">
               {[order.addressText, order.addressApartment && t('apartment', { value: order.addressApartment })]
                 .filter(Boolean)

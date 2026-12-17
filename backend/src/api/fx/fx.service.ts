@@ -7,6 +7,10 @@ export const FX_CURRENCIES = ['PLN', 'EUR', 'USD'] as const;
 
 type FxCurrency = (typeof FX_CURRENCIES)[number];
 
+export const DISPLAY_CURRENCIES = ['UAH', ...FX_CURRENCIES] as const;
+
+export type DisplayCurrency = (typeof DISPLAY_CURRENCIES)[number];
+
 export type FxRates = {
   base: 'UAH';
   date: string;
@@ -47,6 +51,15 @@ export class FxService {
       const last = await this.cache.get(LAST_KEY);
       if (last) return JSON.parse(last) as FxRates;
       throw new AppException('FX_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE);
+    }
+  }
+
+  async snapshot(currency: DisplayCurrency = 'UAH'): Promise<{ displayCurrency: DisplayCurrency; fxRate: number | null }> {
+    if (currency === 'UAH') return { displayCurrency: 'UAH', fxRate: null };
+    try {
+      return { displayCurrency: currency, fxRate: (await this.rates()).rates[currency] };
+    } catch {
+      return { displayCurrency: 'UAH', fxRate: null };
     }
   }
 

@@ -32,6 +32,7 @@ export type CreateOrderRequest = QuoteRequest & {
   addressText: string;
   addressApartment?: string;
   addressComment?: string;
+  displayCurrency?: string;
 };
 
 export type PricedLine = {
@@ -84,6 +85,8 @@ export type Order = {
   discount: number;
   total: number;
   refundedTotal: number;
+  displayCurrency: string;
+  fxRate: number | null;
   items: OrderItem[];
   createdAt: string;
 };

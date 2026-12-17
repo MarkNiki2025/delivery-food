@@ -13,6 +13,7 @@ import { useCartStore } from '@/features/cart/model/cart.store';
 import { PromoRejectedError, useApplyPromo } from '@/features/checkout/hooks/useApplyPromo';
 import { useCreateOrder } from '@/features/checkout/hooks/useCreateOrder';
 import { useQuoteRequest } from '@/features/checkout/hooks/useQuoteRequest';
+import { useCurrencyStore } from '@/features/currency/model/currency.store';
 import { useDeliveryAddressStore } from '@/features/delivery-address/model/delivery-address.store';
 import { Link } from '@/i18n/navigation';
 import type { CheckoutFormValues } from './checkout.types';
@@ -34,6 +35,7 @@ export function CheckoutScreen() {
     : null;
   const quote = useQuery(quoteQuery(request));
   const createOrder = useCreateOrder();
+  const currency = useCurrencyStore((state) => state.currency);
 
   const schema = useMemo(
     () =>
@@ -57,6 +59,7 @@ export function CheckoutScreen() {
       addressText: addressLabel,
       ...(values.apartment && { addressApartment: values.apartment }),
       ...(values.comment && { addressComment: values.comment }),
+      displayCurrency: currency,
     });
   });
 

@@ -221,6 +221,8 @@ model Order {
   discount         Int
   total            Int
   refundedTotal    Int                  @default(0)
+  displayCurrency  String               @default("UAH")
+  fxRate           Float?
   paidAt           DateTime?
   acceptDeadline   DateTime?
   promoCodeId      String?
