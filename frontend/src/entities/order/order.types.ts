@@ -82,6 +82,7 @@ export type Order = {
   deliveryFee: number;
   discount: number;
   total: number;
+  refundedTotal: number;
   items: OrderItem[];
   createdAt: string;
 };

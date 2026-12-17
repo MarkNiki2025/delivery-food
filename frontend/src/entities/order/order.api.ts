@@ -20,3 +20,8 @@ export async function getOrderPayment(id: string): Promise<OrderPayment> {
   const { data } = await api.get<OrderPayment>(`/orders/${encodeURIComponent(id)}/payment`);
   return data;
 }
+
+export async function cancelOrder(id: string): Promise<Order> {
+  const { data } = await api.post<Order>(`/orders/${encodeURIComponent(id)}/cancel`);
+  return data;
+}
