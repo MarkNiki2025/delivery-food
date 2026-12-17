@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 import { useFormatter, useTranslations } from 'next-intl';
 import { BikeIcon, LoaderCircleIcon, MapPinIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { courierMeQuery } from '@/entities/courier/courier.queries';
@@ -13,6 +13,7 @@ import { useCourierLocationStore } from '@/features/courier-location/courier-loc
 import { useHryvnias } from '@/features/currency/hooks/useMoney';
 import { useDeliveryActions } from './hooks/useDeliveryActions';
 import { useOfferActions } from './hooks/useOfferActions';
+import { MockLocationDialog } from './components/MockLocationDialog';
 import { useShift } from './hooks/useShift';
 
 const OrderMap = dynamic(() => import('@/components/Map/OrderMap').then((module) => module.OrderMap), {
@@ -25,6 +26,7 @@ export function CourierScreen() {
   const format = useFormatter();
   const hryvnias = useHryvnias();
   const [locationRetry, setLocationRetry] = useState(0);
+  const [mockDialogOpen, setMockDialogOpen] = useState(false);
   const query = useQuery(courierMeQuery());
   const { online, offline } = useShift();
   const { accept, decline } = useOfferActions();
@@ -32,8 +34,24 @@ export function CourierScreen() {
   const position = useCourierLocationStore((state) => state.position);
   const lastSentAt = useCourierLocationStore((state) => state.lastSentAt);
   const locationError = useCourierLocationStore((state) => state.error);
+  const mockPosition = useCourierLocationStore((state) => state.mockPosition);
   const isOnline = query.data?.isOnline ?? false;
   useCourierLocation(isOnline, locationRetry);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'development') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const shortcut =
+        (event.altKey && event.shiftKey && event.code === 'KeyL') ||
+        (event.ctrlKey && event.altKey && event.code === 'KeyM');
+      if (shortcut) {
+        event.preventDefault();
+        setMockDialogOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const distance = (meters: number) =>
     format.number(meters, { style: 'unit', unit: 'meter', unitDisplay: 'short' });
@@ -64,10 +82,23 @@ export function CourierScreen() {
     <main className="flex flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
-        <span className="rounded-full border px-3 py-1 text-sm">
-          {isOnline ? t('shift.online') : t('shift.offline')}
-        </span>
+        <div className="flex items-center gap-2">
+          {process.env.NODE_ENV === 'development' && (
+            <Button variant="outline" size="sm" onClick={() => setMockDialogOpen(true)}>
+              {t('mock.open')}
+            </Button>
+          )}
+          <span className="rounded-full border px-3 py-1 text-sm">
+            {isOnline ? t('shift.online') : t('shift.offline')}
+          </span>
+        </div>
       </header>
+
+      {process.env.NODE_ENV === 'development' && mockPosition && (
+        <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+          {t('mock.active', { lat: mockPosition.lat, lng: mockPosition.lng })} — Alt+Shift+L / Ctrl+Alt+M
+        </p>
+      )}
 
       {!isOnline ? (
         <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
@@ -81,7 +112,9 @@ export function CourierScreen() {
         <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
           {locationError || !position ? (
             <>
-              <p className="text-sm text-muted-foreground">{t('shift.noGeo')}</p>
+              <p className="text-sm text-muted-foreground">
+                {locationError ? t(`shift.locationError.${locationError}`) : t('shift.locationPending')}
+              </p>
               <Button variant="outline" onClick={() => setLocationRetry((value) => value + 1)}>
                 {t('shift.retryGeo')}
               </Button>
@@ -158,6 +191,9 @@ export function CourierScreen() {
           <p className="text-sm text-muted-foreground">{t('waiting.hint')}</p>
         </section>
       ) : null}
+      {process.env.NODE_ENV === 'development' && (
+        <MockLocationDialog open={mockDialogOpen} onOpenChange={setMockDialogOpen} />
+      )}
     </main>
   );
 }

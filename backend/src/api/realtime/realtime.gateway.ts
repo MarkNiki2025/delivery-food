@@ -20,9 +20,17 @@ import type { AuthedSocket, JoinAck } from './realtime.types.js';
 
 type AccessPayload = { sub: string; role: Role };
 
+const FRONTEND_ORIGINS = [
+  process.env.FRONTEND_URL,
+  ...(process.env.FRONTEND_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+].filter((origin): origin is string => Boolean(origin));
+
 @Public()
 @SkipThrottle()
-@WebSocketGateway({ cors: { origin: process.env.FRONTEND_URL, credentials: true } })
+@WebSocketGateway({ cors: { origin: FRONTEND_ORIGINS, credentials: true } })
 export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
   @WebSocketServer() server!: Server;
   private readonly logger = new Logger(RealtimeGateway.name);

@@ -1,5 +1,5 @@
 import { plainToInstance, Transform } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsNotEmpty, IsString, IsUrl, Matches, Max, Min, validateSync } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUrl, Matches, Max, Min, validateSync } from 'class-validator';
 
 class EnvironmentVariables {
   @IsIn(['development', 'production', 'test'])
@@ -18,6 +18,10 @@ class EnvironmentVariables {
 
   @IsUrl({ require_tld: false })
   FRONTEND_URL: string;
+
+  @IsOptional()
+  @IsString()
+  FRONTEND_ALLOWED_ORIGINS?: string;
 
   @IsString()
   @IsNotEmpty()
