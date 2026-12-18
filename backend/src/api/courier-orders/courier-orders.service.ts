@@ -5,6 +5,7 @@ import { DispatchService } from '@/api/dispatch/dispatch.service.js';
 import { transition } from '@/api/orders/order-state-machine.js';
 import { OrdersService } from '@/api/orders/orders.service.js';
 import type { OrderView } from '@/api/orders/orders.types.js';
+import { RealtimeService } from '@/api/realtime/realtime.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import { courierEarning } from '@/common/utils/courier-earning.js';
 import { haversineMeters } from '@/common/utils/geo.js';
@@ -20,6 +21,7 @@ export class CourierOrdersService {
     private readonly orders: OrdersService,
     private readonly dispatch: DispatchService,
     private readonly shift: CourierShiftService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   async me(user: AuthUser): Promise<CourierMeView> {
@@ -87,6 +89,8 @@ export class CourierOrdersService {
         WHERE id = ${orderId} AND "courierId" IS NULL AND status IN ('PREPARING', 'READY')`;
       if (orders === 0) throw new AppException('ORDER_ALREADY_ASSIGNED', HttpStatus.CONFLICT);
     });
+    await this.realtime.orderChanged(orderId);
+    this.realtime.courierChanged(user.id);
     return this.orders.findVisible(user, orderId);
   }
 
@@ -96,6 +100,7 @@ export class CourierOrdersService {
       data: { status: 'DECLINED' },
     });
     if (declined.count === 0) throw new AppException('OFFER_NOT_AVAILABLE', HttpStatus.CONFLICT);
+    this.realtime.courierChanged(user.id);
     await this.dispatch.trigger();
   }
 
@@ -105,6 +110,7 @@ export class CourierOrdersService {
       await transition(tx, { orderId, from: 'READY', to: 'PICKED_UP', actor: 'COURIER', actorId: user.id });
       await tx.order.update({ where: { id: orderId }, data: { pickedUpAt: new Date() } });
     });
+    await this.realtime.orderChanged(orderId);
     return this.orders.findVisible(user, orderId);
   }
 
@@ -119,6 +125,7 @@ export class CourierOrdersService {
       });
     });
     await this.redis.client.del(`order:${orderId}:track`);
+    await this.realtime.orderChanged(orderId);
     return this.orders.findVisible(user, orderId);
   }
 

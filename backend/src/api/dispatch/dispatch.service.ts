@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Queue } from 'bullmq';
 import { CourierShiftService } from '@/api/courier-shift/courier-shift.service.js';
+import { RealtimeService } from '@/api/realtime/realtime.service.js';
 import { courierEarning } from '@/common/utils/courier-earning.js';
 import { Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
@@ -24,6 +25,7 @@ export class DispatchService {
     private readonly prisma: PrismaService,
     private readonly shift: CourierShiftService,
     private readonly config: ConfigService,
+    private readonly realtime: RealtimeService,
     @InjectQueue(DISPATCH_QUEUE) private readonly queue: Queue,
   ) {}
 
@@ -33,10 +35,17 @@ export class DispatchService {
   }
 
   async sweep(): Promise<void> {
-    await this.prisma.deliveryOffer.updateMany({
+    const expired = await this.prisma.deliveryOffer.findMany({
       where: { status: 'PENDING', expiresAt: { lte: new Date() } },
-      data: { status: 'EXPIRED' },
+      select: { id: true, courierId: true },
     });
+    if (expired.length > 0) {
+      await this.prisma.deliveryOffer.updateMany({
+        where: { id: { in: expired.map((offer) => offer.id) }, status: 'PENDING' },
+        data: { status: 'EXPIRED' },
+      });
+      for (const offer of expired) this.realtime.courierChanged(offer.courierId);
+    }
     await this.shift.dropStale(STALE_COURIER_MS);
     const orders = await this.prisma.order.findMany({
       where: {
@@ -80,6 +89,7 @@ export class DispatchService {
           data: { courierEarning: courierEarning(order.distanceM) },
         }),
       ]);
+      this.realtime.courierChanged(candidate.courierId);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return;
       this.logger.error(`Offer for order ${order.id} failed: ${String(error)}`);

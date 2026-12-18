@@ -26,6 +26,7 @@ describe('one courier, two offers', () => {
     const courier = { Authorization: `Bearer ${await tokenFor(ctx.app, maksym)}` };
     const restaurant = await ctx.prisma.restaurant.findUniqueOrThrow({ where: { slug: 'napoli-pizza' } });
     const cola = await ctx.prisma.menuItem.findFirstOrThrow({ where: { name: 'Cola 0.5' } });
+    await ctx.prisma.courierProfile.update({ where: { userId: maksym.id }, data: { isOnline: true } });
     const offers: string[] = [];
     for (let i = 0; i < 2; i++) {
       const res = await http()

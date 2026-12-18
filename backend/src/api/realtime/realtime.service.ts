@@ -1,14 +1,43 @@
-import { Injectable } from '@nestjs/common';
-import type { OrderView } from '@/api/orders/orders.types.js';
+import { Injectable, Logger } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
+import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { RealtimeGateway } from './realtime.gateway.js';
+import { ORDER_VIEWS, type OrderViews } from './realtime.types.js';
+
+const SYSTEM_VIEWER = { id: 'system', role: 'ADMIN' } as const;
 
 @Injectable()
 export class RealtimeService {
-  constructor(private readonly gateway: RealtimeGateway) {}
+  private readonly logger = new Logger(RealtimeService.name);
 
-  orderUpdated(order: OrderView): void {
-    this.gateway.server
-      .to([`order:${order.id}`, `restaurant:${order.restaurantId}`])
-      .emit('order:updated', { historyId: order.historyId, order });
+  constructor(
+    private readonly gateway: RealtimeGateway,
+    private readonly prisma: PrismaService,
+    private readonly moduleRef: ModuleRef,
+  ) {}
+
+  async orderChanged(orderId: string): Promise<void> {
+    try {
+      const orders = this.moduleRef.get<OrderViews>(ORDER_VIEWS, { strict: false });
+      const view = await orders.findVisible(SYSTEM_VIEWER, orderId);
+      const { courierId } = await this.prisma.order.findUniqueOrThrow({
+        where: { id: orderId },
+        select: { courierId: true },
+      });
+      const rooms = [`order:${orderId}`, `restaurant:${view.restaurantId}`];
+      if (courierId) rooms.push(`courier:${courierId}`);
+      const order = { ...view, courierEarning: null };
+      this.gateway.server.to(rooms).emit('order:updated', { historyId: view.historyId, order });
+    } catch (error) {
+      this.logger.warn(`order:updated for ${orderId} was not sent: ${String(error)}`);
+    }
+  }
+
+  courierChanged(courierId: string): void {
+    try {
+      this.gateway.server.to(`courier:${courierId}`).emit('courier:changed');
+    } catch (error) {
+      this.logger.warn(`courier:changed for ${courierId} was not sent: ${String(error)}`);
+    }
   }
 }

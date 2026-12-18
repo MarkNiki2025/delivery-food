@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { io, type Socket } from 'socket.io-client';
 import request from 'supertest';
+import { DispatchService } from '@/api/dispatch/dispatch.service.js';
+import { RedisService } from '@/infra/redis/redis.service.js';
 import { seed } from '../prisma/seed.js';
 import { createClientTokens, tokenFor } from './utils/auth-as.js';
 import { createTestApp } from './utils/create-test-app.js';
@@ -34,6 +36,13 @@ describe('realtime', () => {
     await seed(ctx.prisma);
     const olena = await ctx.prisma.user.findUniqueOrThrow({ where: { email: 'olena@quickbite.test' } });
     tokens.set('olena', await tokenFor(ctx.app, olena));
+    for (const name of ['napoli', 'maksym']) {
+      const user = await ctx.prisma.user.findUniqueOrThrow({ where: { email: `${name}@quickbite.test` } });
+      tokens.set(name, await tokenFor(ctx.app, user));
+    }
+    const redis = ctx.app.get(RedisService).client;
+    const keys = await redis.keys('courier*');
+    if (keys.length > 0) await redis.del(...keys);
     const [other] = await createClientTokens(ctx.app, ctx.prisma, 1);
     tokens.set('other', other);
     const restaurant = await ctx.prisma.restaurant.findUniqueOrThrow({ where: { slug: 'napoli-pizza' } });
@@ -73,5 +82,38 @@ describe('realtime', () => {
 
   it('hides a foreign order', async () => {
     expect(await join(await connect(tokens.get('other')), orderId)).toEqual({ ok: false, code: 'NOT_FOUND' });
+  });
+
+  it('pushes the new status to the order room when the restaurant accepts', async () => {
+    const socket = await connect(tokens.get('olena'));
+    const joined = await join(socket, orderId);
+    if (!joined.ok) throw new Error('join failed');
+    await ctx.prisma.order.update({ where: { id: orderId }, data: { status: 'PAID' } });
+    const updated = new Promise<{ historyId: string; order: { status: string; courierEarning: unknown } }>((resolve) =>
+      socket.once('order:updated', resolve),
+    );
+    await request(ctx.app.getHttpServer())
+      .post(`/cabinet/orders/${orderId}/accept`)
+      .set('Authorization', `Bearer ${tokens.get('napoli')}`)
+      .expect(200);
+    const event = await updated;
+    expect(event.order.status).toBe('PREPARING');
+    expect(BigInt(event.historyId)).toBeGreaterThan(BigInt(joined.historyId));
+    expect(event.order.courierEarning).toBeNull();
+  });
+
+  it('signals a courier when dispatch offers them an order', async () => {
+    const courier = { Authorization: `Bearer ${tokens.get('maksym')}` };
+    const restaurant = await ctx.prisma.restaurant.findUniqueOrThrow({ where: { slug: 'napoli-pizza' } });
+    await request(ctx.app.getHttpServer()).post('/courier/online').set(courier).expect(204);
+    await request(ctx.app.getHttpServer())
+      .post('/courier/location')
+      .set(courier)
+      .send({ lat: restaurant.lat + 0.003, lng: restaurant.lng })
+      .expect(204);
+    const socket = await connect(tokens.get('maksym'));
+    const changed = new Promise<void>((resolve) => socket.once('courier:changed', () => resolve()));
+    await ctx.app.get(DispatchService).sweep();
+    await changed;
   });
 });
