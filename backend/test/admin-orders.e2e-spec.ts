@@ -111,4 +111,51 @@ describe('admin orders', () => {
       contacts: { client: { email: 'olena@quickbite.test' }, courier: null },
     });
   });
+
+  describe('cancel by admin', () => {
+    const pickedUpOrder = async () => {
+      const orderId = await placeOrder();
+      const maksym = await ctx.prisma.user.findUniqueOrThrow({ where: { email: 'maksym@quickbite.test' } });
+      await ctx.prisma.payment.updateMany({ where: { orderId }, data: { status: 'SUCCEEDED' } });
+      await ctx.prisma.order.update({
+        where: { id: orderId },
+        data: { status: 'PICKED_UP', paidAt: new Date(), courierId: maksym.id },
+      });
+      await ctx.prisma.courierProfile.update({ where: { userId: maksym.id }, data: { activeOrderId: orderId } });
+      return { orderId, courierId: maksym.id };
+    };
+
+    it('cancels a picked-up order, frees the courier and refunds in full', async () => {
+      const { orderId, courierId } = await pickedUpOrder();
+      const cancel = { reason: 'courier_accident', comment: 'Courier fell off the bike' };
+
+      await http().post(`/admin/orders/${orderId}/cancel`).set(as('olena')).send(cancel).expect(403);
+      const res = await http().post(`/admin/orders/${orderId}/cancel`).set(as('admin')).send(cancel).expect(200);
+
+      expect(res.body.status).toBe('CANCELLED');
+      expect(res.body.refundedTotal).toBe(res.body.total);
+      const order = await ctx.prisma.order.findUniqueOrThrow({
+        where: { id: orderId },
+        include: { history: { orderBy: { id: 'desc' }, take: 1 }, refunds: true },
+      });
+      expect(order.history[0]).toMatchObject({ from: 'PICKED_UP', to: 'CANCELLED', actorRole: 'ADMIN', ...cancel });
+      expect(order.refunds).toHaveLength(1);
+      const courier = await ctx.prisma.courierProfile.findUniqueOrThrow({ where: { userId: courierId } });
+      expect(courier.activeOrderId).toBeNull();
+      expect(await ctx.prisma.adminAction.count({ where: { targetId: orderId, action: 'order.cancel' } })).toBe(1);
+    });
+
+    it('refuses to cancel a delivered order', async () => {
+      const { orderId } = await pickedUpOrder();
+      await ctx.prisma.order.update({ where: { id: orderId }, data: { status: 'DELIVERED' } });
+
+      const res = await http()
+        .post(`/admin/orders/${orderId}/cancel`)
+        .set(as('admin'))
+        .send({ reason: 'late' })
+        .expect(409);
+
+      expect(res.body.code).toBe('INVALID_TRANSITION');
+    });
+  });
 });
