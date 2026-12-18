@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { BikeIcon, LoaderCircleIcon, Undo2Icon } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useState } from 'react';
+import { Suspense, useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { OrderStatusBadge } from '@/components/OrderStatusBadge';
 import { Button } from '@/components/ui/button';
@@ -83,14 +83,16 @@ export function OrderScreen() {
       )}
       <div className={payable ? 'grid items-start gap-4 lg:grid-cols-[1fr_22rem]' : 'flex flex-col'}>
         <div className="flex flex-col gap-4">
-          <OrderMap
-            order={order}
-            courier={
-              order.courier?.lat !== null && order.courier?.lng !== null && order.courier
-                ? { lat: order.courier.lat, lng: order.courier.lng }
-                : null
-            }
-          />
+          <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+            <OrderMap
+              order={order}
+              courier={
+                order.courier?.lat !== null && order.courier?.lng !== null && order.courier
+                  ? { lat: order.courier.lat, lng: order.courier.lng }
+                  : null
+              }
+            />
+          </Suspense>
           {order.courier && (
             <p className="flex items-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm">
               <BikeIcon className="size-4 shrink-0 text-primary" aria-hidden />
