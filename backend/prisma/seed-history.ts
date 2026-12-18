@@ -1,4 +1,4 @@
-import type { PrismaClient } from '../src/generated/prisma/client.js';
+import type { ComplaintReason, ComplaintStatus, PrismaClient } from '../src/generated/prisma/client.js';
 import { deliveryFee } from '../src/common/utils/delivery.js';
 import { haversineMeters } from '../src/common/utils/geo.js';
 import { kyivDayStart } from '../src/common/utils/kyiv-day.js';
@@ -104,3 +104,56 @@ export async function seedOrderHistory(prisma: PrismaClient): Promise<number> {
   }
   return HISTORY_ORDERS;
 }
+
+const SEED_COMPLAINTS: { reason: ComplaintReason; text: string; status: ComplaintStatus; resolution?: string }[] = [
+  { reason: 'COLD_FOOD', text: 'Піца приїхала холодною, сир уже застиг.', status: 'OPEN' },
+  { reason: 'LATE', text: 'Чекала майже годину, хоча обіцяли 35 хвилин.', status: 'OPEN' },
+  { reason: 'WRONG_ITEMS', text: 'Замість Cola привезли Sprite.', status: 'OPEN' },
+  { reason: 'COURIER', text: "Кур'єр не піднявся на поверх, довелося спускатися.", status: 'OPEN' },
+  {
+    reason: 'LATE',
+    text: 'Замовлення запізнилося на 40 хвилин.',
+    status: 'RESOLVED',
+    resolution: 'Перепрошуємо, нарахували промокод на наступне замовлення.',
+  },
+  {
+    reason: 'OTHER',
+    text: 'Не сподобався смак соусу.',
+    status: 'REJECTED',
+    resolution: 'Страва приготована за рецептом, підстав для компенсації немає.',
+  },
+];
+
+export async function seedComplaints(prisma: PrismaClient): Promise<number> {
+  const seeded = await prisma.complaint.findMany({
+    where: { text: { in: SEED_COMPLAINTS.map((complaint) => complaint.text) } },
+    select: { text: true },
+  });
+  const missing = SEED_COMPLAINTS.filter((complaint) => !seeded.some((row) => row.text === complaint.text));
+  if (missing.length === 0) return 0;
+  const admin = await prisma.user.findUniqueOrThrow({ where: { email: 'admin@quickbite.test' } });
+  const orders = await prisma.order.findMany({
+    where: { idempotencyKey: { startsWith: HISTORY_KEY_PREFIX }, status: 'DELIVERED', complaint: null },
+    orderBy: { deliveredAt: 'desc' },
+    take: missing.length,
+    select: { id: true, clientId: true, deliveredAt: true },
+  });
+  for (const [index, order] of orders.entries()) {
+    const { resolution, ...complaint } = missing[index];
+    const createdAt = new Date((order.deliveredAt ?? new Date()).getTime() + 30 * 60_000);
+    const resolved = complaint.status !== 'OPEN';
+    await prisma.complaint.create({
+      data: {
+        ...complaint,
+        orderId: order.id,
+        clientId: order.clientId,
+        createdAt,
+        resolution: resolution ?? null,
+        resolvedById: resolved ? admin.id : null,
+        resolvedAt: resolved ? new Date(createdAt.getTime() + 2 * 3_600_000) : null,
+      },
+    });
+  }
+  return orders.length;
+}
+

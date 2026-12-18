@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hash } from 'argon2';
 import { PrismaClient, PromoType, Role } from '../src/generated/prisma/client.js';
-import { seedOrderHistory } from './seed-history.js';
+import { seedComplaints, seedOrderHistory } from './seed-history.js';
 import { type SeedOptions, seedRestaurants } from './seed-restaurants.js';
 
 type SeedUser = { email: string; name: string; role: Role };
@@ -105,7 +105,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     await seed(prisma);
     const history = await seedOrderHistory(prisma);
-    console.log(`Seeded ${USERS.length} users, restaurants and ${history} past orders`);
+    const complaints = await seedComplaints(prisma);
+    console.log(`Seeded ${USERS.length} users, restaurants, ${history} past orders and ${complaints} complaints`);
   } finally {
     await prisma.$disconnect();
   }
