@@ -1,7 +1,7 @@
-import { PlaceholderScreen } from '@/screens/placeholder/PlaceholderScreen';
+import { AdminOrderScreen } from '@/screens/admin-order/AdminOrderScreen';
 
 export const instant = false;
 
 export default function Page() {
-  return <PlaceholderScreen titleKey="adminOrderDetails" stage={5} />;
+  return <AdminOrderScreen />;
 }
