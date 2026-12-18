@@ -62,5 +62,25 @@
   "courier": {
     "title": "Courier",
     "eta": "About {min} min"
+  },
+  "complaint": {
+    "button": "File a complaint",
+    "submitted": "Complaint sent",
+    "title": "Complain about this order",
+    "description": "Describe what went wrong. An admin will review it and issue a refund if needed.",
+    "reasonLabel": "Reason",
+    "reasons": {
+      "LATE": "Late delivery",
+      "WRONG_ITEMS": "Wrong items",
+      "COLD_FOOD": "Cold food",
+      "COURIER": "Courier",
+      "OTHER": "Other"
+    },
+    "textLabel": "Description",
+    "textRequired": "Describe what happened",
+    "textTooLong": "At most {max} characters",
+    "cancel": "Cancel",
+    "confirm": "Send",
+    "sending": "Sending..."
   }
 }

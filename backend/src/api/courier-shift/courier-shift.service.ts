@@ -91,9 +91,18 @@ export class CourierShiftService {
   async dropStale(olderThanMs: number): Promise<string[]> {
     const stale = await this.redis.client.zrangebyscore(LAST_SEEN_KEY, 0, Date.now() - olderThanMs);
     if (stale.length === 0) return [];
-    await this.prisma.courierProfile.updateMany({ where: { userId: { in: stale } }, data: { isOnline: false } });
-    await this.forget(stale);
-    return stale;
+    const idle = await this.prisma.courierProfile.findMany({
+      where: { userId: { in: stale }, activeOrderId: null },
+      select: { userId: true },
+    });
+    const idleIds = idle.map((profile) => profile.userId);
+    if (idleIds.length === 0) return [];
+    await this.prisma.courierProfile.updateMany({
+      where: { userId: { in: idleIds }, activeOrderId: null },
+      data: { isOnline: false },
+    });
+    await this.forget(idleIds);
+    return idleIds;
   }
 
   private async forget(courierIds: string[]): Promise<void> {

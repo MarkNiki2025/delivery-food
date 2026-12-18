@@ -36,7 +36,7 @@ describe('realtime', () => {
     await seed(ctx.prisma);
     const olena = await ctx.prisma.user.findUniqueOrThrow({ where: { email: 'olena@quickbite.test' } });
     tokens.set('olena', await tokenFor(ctx.app, olena));
-    for (const name of ['napoli', 'maksym']) {
+    for (const name of ['napoli', 'maksym', 'admin']) {
       const user = await ctx.prisma.user.findUniqueOrThrow({ where: { email: `${name}@quickbite.test` } });
       tokens.set(name, await tokenFor(ctx.app, user));
     }
@@ -84,14 +84,16 @@ describe('realtime', () => {
     expect(await join(await connect(tokens.get('other')), orderId)).toEqual({ ok: false, code: 'NOT_FOUND' });
   });
 
-  it('pushes the new status to the order room when the restaurant accepts', async () => {
+  it('pushes the new status to the order room and admins when the restaurant accepts', async () => {
     const socket = await connect(tokens.get('olena'));
     const joined = await join(socket, orderId);
     if (!joined.ok) throw new Error('join failed');
     await ctx.prisma.order.update({ where: { id: orderId }, data: { status: 'PAID' } });
+    const admin = await connect(tokens.get('admin'));
     const updated = new Promise<{ historyId: string; order: { status: string; courierEarning: unknown } }>((resolve) =>
       socket.once('order:updated', resolve),
     );
+    const seenByAdmin = new Promise<{ order: { id: string } }>((resolve) => admin.once('order:updated', resolve));
     await request(ctx.app.getHttpServer())
       .post(`/cabinet/orders/${orderId}/accept`)
       .set('Authorization', `Bearer ${tokens.get('napoli')}`)
@@ -100,6 +102,7 @@ describe('realtime', () => {
     expect(event.order.status).toBe('PREPARING');
     expect(BigInt(event.historyId)).toBeGreaterThan(BigInt(joined.historyId));
     expect(event.order.courierEarning).toBeNull();
+    expect((await seenByAdmin).order.id).toBe(orderId);
   });
 
   it('signals a courier when dispatch offers them an order', async () => {

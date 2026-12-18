@@ -32,5 +32,8 @@
   "COURIER_BUSY": "You are already delivering another order",
   "ORDER_ALREADY_ASSIGNED": "Another courier has already taken this order",
   "INTERNAL": "Something went wrong, please try later",
-  "NETWORK": "No connection to the server"
+  "NETWORK": "No connection to the server",
+  "COMPLAINT_EXISTS": "You have already complained about this order",
+  "COMPLAINT_NOT_ALLOWED": "You can complain only about a delivered order within 48 hours",
+  "COMPLAINT_ALREADY_RESOLVED": "This complaint has already been handled"
 }

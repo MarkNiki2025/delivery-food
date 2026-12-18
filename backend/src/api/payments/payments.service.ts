@@ -276,8 +276,14 @@ export class PaymentsService {
       );
       return null;
     }
-    await tx.payment.update({ where: { id: payment.id }, data: { status: 'SUCCEEDED' } });
-    if (payment.type !== 'ORDER') return null;
+    const changed = await tx.payment.updateMany({
+      where: { id: payment.id, status: { not: 'SUCCEEDED' } },
+      data: { status: 'SUCCEEDED' },
+    });
+    if (payment.type === 'TIP') {
+      if (changed.count === 1) await this.creditTip(tx, payment.orderId, payment.amount);
+      return null;
+    }
 
     const [order] = await tx.$queryRaw<{ status: OrderStatus; refundedTotal: number }[]>`
       SELECT status, "refundedTotal" FROM "Order" WHERE id = ${payment.orderId} FOR UPDATE
@@ -293,6 +299,15 @@ export class PaymentsService {
     }
     if (order.status !== 'CANCELLED' || order.refundedTotal > 0) return null;
     return this.refunds.prepareFull(tx, payment.orderId, 'late_payment');
+  }
+
+  private async creditTip(tx: Prisma.TransactionClient, orderId: string, amount: number): Promise<void> {
+    const { courierId } = await tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { courierId: true },
+    });
+    if (!courierId) return;
+    await tx.courierProfile.update({ where: { userId: courierId }, data: { balance: { increment: amount } } });
   }
 
   private verify(rawBody: Buffer | undefined, signature: string | undefined): Stripe.Event {

@@ -38,6 +38,9 @@ export type ErrorCode =
   | 'GEOCODER_UNAVAILABLE'
   | 'FX_UNAVAILABLE'
   | 'INVALID_TRANSITION'
+  | 'COMPLAINT_EXISTS'
+  | 'COMPLAINT_NOT_ALLOWED'
+  | 'COMPLAINT_ALREADY_RESOLVED'
   | 'INTERNAL';
 
 export const STATUS_TO_CODE: Record<number, ErrorCode> = {

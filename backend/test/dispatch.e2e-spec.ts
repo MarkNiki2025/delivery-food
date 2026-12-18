@@ -118,4 +118,26 @@ describe('dispatch', () => {
       [userIds.get('ihor'), 'PENDING'],
     ]);
   });
+
+  it('keeps a silent courier with an active order online', async () => {
+    await goOnline('maksym', 500);
+    await goOnline('ihor', 800);
+    const orderId = await placeOrder();
+    await ctx.prisma.order.update({ where: { id: orderId }, data: { courierId: userIds.get('maksym') } });
+    await ctx.prisma.courierProfile.update({ where: { userId: userIds.get('maksym') }, data: { activeOrderId: orderId } });
+    const redis = ctx.app.get(RedisService).client;
+    const longAgo = Date.now() - 120_000;
+    await redis.zadd('couriers:last-seen', longAgo, userIds.get('maksym')!, longAgo, userIds.get('ihor')!);
+
+    await sweep();
+
+    const profiles = await ctx.prisma.courierProfile.findMany({
+      where: { userId: { in: [userIds.get('maksym')!, userIds.get('ihor')!] } },
+      select: { userId: true, isOnline: true },
+    });
+    expect(Object.fromEntries(profiles.map((profile) => [profile.userId, profile.isOnline]))).toEqual({
+      [userIds.get('maksym')!]: true,
+      [userIds.get('ihor')!]: false,
+    });
+  });
 });

@@ -15,6 +15,7 @@ import { toApiError } from '@/shared/api/api-error';
 import { useApproxMoney, useHryvnias } from '@/features/currency/hooks/useMoney';
 import { useOrderRoom } from '@/features/realtime/useOrderRoom';
 import { CancelOrderButton } from './components/CancelOrderButton';
+import { ComplaintButton } from './components/ComplaintButton';
 import { PaymentPanel } from './components/PaymentPanel';
 
 const PAYMENT_POLL_MS = 2000;
@@ -137,6 +138,7 @@ export function OrderScreen() {
             </p>
           </section>
           {CANCELLABLE.includes(order.status) && <CancelOrderButton order={order} />}
+          {order.status === 'DELIVERED' && <ComplaintButton orderId={order.id} />}
         </div>
         {payable &&
           (awaitingPayment ? (

@@ -5,7 +5,7 @@ import type { OrderView } from '@/api/orders/orders.types.js';
 import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { CourierOrdersService } from './courier-orders.service.js';
-import type { CourierMeView } from './courier-orders.types.js';
+import type { CourierEarningsView, CourierMeView } from './courier-orders.types.js';
 
 @ApiTags('courier')
 @ApiBearerAuth()
@@ -13,6 +13,11 @@ import type { CourierMeView } from './courier-orders.types.js';
 @Controller('courier')
 export class CourierOrdersController {
   constructor(private readonly courierOrders: CourierOrdersService) {}
+
+  @Get('earnings')
+  earnings(@CurrentUser() user: AuthUser): Promise<CourierEarningsView> {
+    return this.courierOrders.earnings(user);
+  }
 
   @Get('me')
   me(@CurrentUser() user: AuthUser): Promise<CourierMeView> {

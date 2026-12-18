@@ -1,6 +1,7 @@
 import type auth from './i18n/messages/uk/auth.json';
 import type cabinet from './i18n/messages/uk/cabinet.json';
 import type courier from './i18n/messages/uk/courier.json';
+import type admin from './i18n/messages/uk/admin.json';
 import type cart from './i18n/messages/uk/cart.json';
 import type catalog from './i18n/messages/uk/catalog.json';
 import type checkout from './i18n/messages/uk/checkout.json';
@@ -24,6 +25,7 @@ declare module 'next-intl' {
       order: typeof order;
       cabinet: typeof cabinet;
       courier: typeof courier;
+      admin: typeof admin;
     };
   }
 }

@@ -20,7 +20,12 @@
     "orders": "Мої замовлення",
     "restaurantOrders": "Замовлення закладу",
     "courier": "Кабінет кур’єра",
-    "adminLive": "Жива карта"
+    "adminLive": "Жива карта",
+    "adminOrders": "Замовлення",
+    "adminOrderDetails": "Деталі замовлення",
+    "adminStats": "Статистика",
+    "adminComplaints": "Скарги",
+    "adminUsers": "Користувачі"
   },
   "comingSoon": "З’явиться на етапі {stage}",
   "deliveryAddress": "Адреса доставки",

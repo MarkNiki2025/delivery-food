@@ -19,3 +19,12 @@ export type CourierMeView = {
   offer: { id: string; expiresAt: Date; order: OfferOrderView } | null;
   activeOrder: OrderView | null;
 };
+
+type EarningsPeriod = { earnings: number; tips: number; deliveries: number };
+
+export type CourierEarningsView = {
+  balance: number;
+  today: EarningsPeriod;
+  week: EarningsPeriod;
+  recent: { orderId: string; number: number; deliveredAt: string; earning: number; tip: number }[];
+};
