@@ -1,3 +1,4 @@
+"use client"
 import { ScooterIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
