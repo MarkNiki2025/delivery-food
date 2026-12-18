@@ -1,7 +1,7 @@
-import { PlaceholderScreen } from '@/screens/placeholder/PlaceholderScreen';
+import { AdminLiveScreen } from '@/screens/admin-live/AdminLiveScreen';
 
 export const instant = false;
 
 export default function Page() {
-  return <PlaceholderScreen titleKey="adminLive" stage={5} />;
+  return <AdminLiveScreen />;
 }
