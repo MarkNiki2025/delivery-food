@@ -27,7 +27,7 @@ describe('roles and pagination', () => {
 
   it('client gets 403 on admin route', async () => {
     const token = await loginAs('olena@quickbite.test');
-    const res = await http().get('/users').set('Authorization', `Bearer ${token}`).expect(403);
+    const res = await http().get('/admin/users').set('Authorization', `Bearer ${token}`).expect(403);
     expect(res.body.code).toBe('FORBIDDEN');
   });
 
@@ -37,7 +37,7 @@ describe('roles and pagination', () => {
     let cursor: string | null = null;
     do {
       const res: request.Response = await http()
-        .get('/users')
+        .get('/admin/users')
         .query({ limit: 4, ...(cursor ? { cursor } : {}) })
         .set('Authorization', `Bearer ${token}`)
         .expect(200);
@@ -50,15 +50,31 @@ describe('roles and pagination', () => {
     expect(new Set(seen).size).toBe(15);
   });
 
+  it('admin filters users by role and searches by name or email', async () => {
+    const token = await loginAs('admin@quickbite.test');
+    const list = (query: Record<string, string>) =>
+      http().get('/admin/users').query(query).set('Authorization', `Bearer ${token}`).expect(200);
+
+    const couriers = await list({ role: 'COURIER' });
+    expect(couriers.body.items).toHaveLength(5);
+    expect(couriers.body.items.every((user: { role: string }) => user.role === 'COURIER')).toBe(true);
+    const byName = await list({ q: 'МАКС' });
+    expect(byName.body.items.map((user: { email: string }) => user.email)).toEqual(['maksym@quickbite.test']);
+    const byEmail = await list({ q: 'olena@', role: 'CLIENT' });
+    expect(byEmail.body.items).toEqual([
+      expect.objectContaining({ email: 'olena@quickbite.test', ordersCount: 0, createdAt: expect.any(String) }),
+    ]);
+  });
+
   it('rejects invalid cursor and limit', async () => {
     const token = await loginAs('admin@quickbite.test');
-    const bad = await http().get('/users').query({ cursor: 'garbage' }).set('Authorization', `Bearer ${token}`).expect(400);
+    const bad = await http().get('/admin/users').query({ cursor: 'garbage' }).set('Authorization', `Bearer ${token}`).expect(400);
     expect(bad.body.code).toBe('VALIDATION_FAILED');
-    await http().get('/users').query({ limit: 101 }).set('Authorization', `Bearer ${token}`).expect(400);
+    await http().get('/admin/users').query({ limit: 101 }).set('Authorization', `Bearer ${token}`).expect(400);
   });
 
   it('anonymous gets 401 on protected route', async () => {
-    const res = await http().get('/users').expect(401);
+    const res = await http().get('/admin/users').expect(401);
     expect(res.body.code).toBe('UNAUTHORIZED');
   });
 
