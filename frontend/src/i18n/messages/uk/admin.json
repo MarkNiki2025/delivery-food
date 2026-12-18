@@ -147,5 +147,29 @@
       "refunded": "Повернено",
       "cancelRate": "% скасувань"
     }
+  },
+  "users": {
+    "title": "Користувачі",
+    "loadError": "Не вдалося завантажити",
+    "retry": "Повторити",
+    "empty": "Нічого не знайдено",
+    "loadMore": "Показати ще",
+    "filters": {
+      "searchLabel": "Пошук",
+      "searchPlaceholder": "Email або ім'я",
+      "roleLabel": "Роль"
+    },
+    "columns": {
+      "user": "Користувач",
+      "role": "Роль",
+      "createdAt": "Реєстрація",
+      "ordersCount": "Замовлень"
+    },
+    "roles": {
+      "CLIENT": "Клієнт",
+      "RESTAURANT": "Заклад",
+      "COURIER": "Кур'єр",
+      "ADMIN": "Адмін"
+    }
   }
 }

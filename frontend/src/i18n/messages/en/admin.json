@@ -147,5 +147,29 @@
       "refunded": "Refunded",
       "cancelRate": "Cancel rate"
     }
+  },
+  "users": {
+    "title": "Users",
+    "loadError": "Failed to load",
+    "retry": "Retry",
+    "empty": "Nothing found",
+    "loadMore": "Show more",
+    "filters": {
+      "searchLabel": "Search",
+      "searchPlaceholder": "Email or name",
+      "roleLabel": "Role"
+    },
+    "columns": {
+      "user": "User",
+      "role": "Role",
+      "createdAt": "Joined",
+      "ordersCount": "Orders"
+    },
+    "roles": {
+      "CLIENT": "Client",
+      "RESTAURANT": "Restaurant",
+      "COURIER": "Courier",
+      "ADMIN": "Admin"
+    }
   }
 }
