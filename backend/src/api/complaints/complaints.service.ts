@@ -22,26 +22,32 @@ export function toComplaintView(complaint: Complaint): ComplaintView {
 export class ComplaintsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(user: AuthUser, orderId: string, dto: CreateComplaintDto): Promise<ComplaintView> {
+  async create(user: AuthUser, orderId: string, dto: CreateComplaintDto) {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId, clientId: user.id },
-      select: { status: true, deliveredAt: true },
-    });
-    if (!order) throw new AppException('NOT_FOUND', HttpStatus.NOT_FOUND);
-    const inWindow = order.deliveredAt && Date.now() - order.deliveredAt.getTime() <= COMPLAINT_WINDOW_MS;
-    if (order.status !== 'DELIVERED' || !inWindow) {
-      throw new AppException('COMPLAINT_NOT_ALLOWED', HttpStatus.CONFLICT, { status: order.status });
+    })
+    if (!order) {
+      throw new AppException("NOT_FOUND",HttpStatus.NOT_FOUND);
     }
-    try {
-      const complaint = await this.prisma.complaint.create({
-        data: { orderId, clientId: user.id, reason: dto.reason, text: dto.text },
-      });
-      return toComplaintView(complaint);
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new AppException('COMPLAINT_EXISTS', HttpStatus.CONFLICT);
+    if(order.deliveredAt) {
+      const isFresh = Date.now() - order.deliveredAt.getTime() < COMPLAINT_WINDOW_MS;
+      if (!isFresh) {
+        throw new AppException("COMPLAINT_NOT_ALLOWED", HttpStatus.CONFLICT, {status: order.status});
       }
-      throw error;
+    }else {
+      throw new AppException("COMPLAINT_NOT_ALLOWED", HttpStatus.CONFLICT, {status: order.status});
+    }
+    try{
+      const complaint = await this.prisma.complaint.create({
+        data:{ orderId, clientId: user.id, reason: dto.reason, text: dto.text } 
+      })
+      return toComplaintView(complaint)
+    }catch(err){
+      if(err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        throw new AppException("COMPLAINT_EXISTS", HttpStatus.CONFLICT)
+      }else{
+        throw err;
+      }
     }
   }
 }
