@@ -35,6 +35,7 @@ model User {
   deliveryOffers   DeliveryOffer[]
   refunds          Refund[]
   adminActions     AdminAction[]
+  complaints       Complaint[]
 
   @@index([createdAt, id])
 }
@@ -249,6 +250,7 @@ model Order {
   promoRedemption   PromoRedemption?
   payments          Payment[]
   refunds           Refund[]
+  complaint         Complaint?
 
   @@unique([clientId, idempotencyKey])
   @@index([clientId, createdAt, id])
@@ -388,4 +390,35 @@ model DeliveryOffer {
 
   @@index([courierId, status])
   @@index([orderId, status])
+}
+
+enum ComplaintReason {
+  LATE
+  WRONG_ITEMS
+  COLD_FOOD
+  COURIER
+  OTHER
+}
+
+enum ComplaintStatus {
+  OPEN
+  RESOLVED
+  REJECTED
+}
+
+model Complaint {
+  id           String          @id @default(uuid())
+  orderId      String          @unique
+  clientId     String
+  reason       ComplaintReason
+  text         String
+  status       ComplaintStatus @default(OPEN)
+  resolution   String?
+  resolvedById String?
+  createdAt    DateTime        @default(now())
+  resolvedAt   DateTime?
+  order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  client       User            @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
 }

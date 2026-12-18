@@ -10,7 +10,7 @@ export type RefundView = { id: string; amount: number; reason: string; status: R
 
 export type PreparedRefund = { id: string; orderId: string; amount: number; stripePaymentIntentId: string };
 
-type RefundRequest = { orderId: string; amount: number; reason: string; actor?: AuthUser };
+export type RefundRequest = { orderId: string; amount: number; reason: string; actor?: AuthUser };
 
 @Injectable()
 export class RefundsService {
@@ -66,7 +66,7 @@ export class RefundsService {
     await tx.order.update({ where: { id: current.orderId }, data: { refundedTotal: { decrement: current.amount } } });
   }
 
-  private async prepare(tx: Prisma.TransactionClient, request: RefundRequest): Promise<PreparedRefund> {
+  async prepare(tx: Prisma.TransactionClient, request: RefundRequest): Promise<PreparedRefund> {
     const { paid, refundedTotal, paymentId, stripePaymentIntentId } = await this.lockOrder(tx, request.orderId);
     if (!paymentId || refundedTotal + request.amount > paid) {
       throw new AppException('REFUND_EXCEEDS_PAID', HttpStatus.CONFLICT, { paid, refunded: refundedTotal });

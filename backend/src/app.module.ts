@@ -4,9 +4,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
+import { AdminComplaintsModule } from '@/api/admin-complaints/admin-complaints.module.js';
 import { AdminOrdersModule } from '@/api/admin-orders/admin-orders.module.js';
 import { AdminStatsModule } from '@/api/admin-stats/admin-stats.module.js';
 import { AuthModule } from '@/api/auth/auth.module.js';
+import { ComplaintsModule } from '@/api/complaints/complaints.module.js';
 import { CourierShiftModule } from '@/api/courier-shift/courier-shift.module.js';
 import { CourierOrdersModule } from '@/api/courier-orders/courier-orders.module.js';
 import { DispatchModule } from '@/api/dispatch/dispatch.module.js';
@@ -85,6 +87,8 @@ const reflector = new Reflector();
     UsersModule,
     AdminOrdersModule,
     AdminStatsModule,
+    ComplaintsModule,
+    AdminComplaintsModule,
     RestaurantsModule,
     CabinetRestaurantModule,
     CabinetMenuModule,
