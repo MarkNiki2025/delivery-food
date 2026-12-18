@@ -20,7 +20,12 @@
     "orders": "My orders",
     "restaurantOrders": "Restaurant orders",
     "courier": "Courier dashboard",
-    "adminLive": "Live map"
+    "adminLive": "Live map",
+    "adminOrders": "Orders",
+    "adminOrderDetails": "Order details",
+    "adminStats": "Statistics",
+    "adminComplaints": "Complaints",
+    "adminUsers": "Users"
   },
   "comingSoon": "Coming in stage {stage}",
   "deliveryAddress": "Delivery address",

@@ -1,0 +1,10 @@
+{
+  "nav": {
+    "live": "Overview",
+    "orders": "Orders",
+    "complaints": "Complaints",
+    "stats": "Statistics",
+    "users": "Users"
+  },
+  "navLabel": "Admin navigation"
+}
