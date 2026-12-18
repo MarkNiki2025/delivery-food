@@ -24,7 +24,7 @@ export class RealtimeService {
         where: { id: orderId },
         select: { courierId: true },
       });
-      const rooms = [`order:${orderId}`, `restaurant:${view.restaurantId}`];
+      const rooms = [`order:${orderId}`, `restaurant:${view.restaurantId}`, 'admin'];
       if (courierId) rooms.push(`courier:${courierId}`);
       const order = { ...view, courierEarning: null };
       this.gateway.server.to(rooms).emit('order:updated', { historyId: view.historyId, order });

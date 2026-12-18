@@ -69,6 +69,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
   async handleConnection(socket: AuthedSocket): Promise<void> {
     const { user } = socket.data;
     if (user.role === 'COURIER') await socket.join(`courier:${user.id}`);
+    if (user.role === 'ADMIN') await socket.join('admin');
     if (user.role === 'RESTAURANT') {
       const restaurant = await this.prisma.restaurant.findUnique({ where: { ownerId: user.id }, select: { id: true } });
       if (restaurant) await socket.join(`restaurant:${restaurant.id}`);
