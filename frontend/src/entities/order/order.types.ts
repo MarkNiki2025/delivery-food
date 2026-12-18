@@ -72,6 +72,7 @@ export type Order = {
   id: string;
   number: number;
   status: OrderStatus;
+  historyId: string;
   restaurantId: string;
   restaurant: { name: string; lat: number; lng: number };
   addressText: string;
@@ -85,6 +86,7 @@ export type Order = {
   discount: number;
   total: number;
   refundedTotal: number;
+  courier: { name: string; lat: number | null; lng: number | null; etaMinutes: number | null } | null;
   courierEarning: number | null;
   displayCurrency: string;
   fxRate: number | null;

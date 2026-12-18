@@ -58,5 +58,9 @@
   "noActive": "Активних замовлень немає",
   "acceptWithin": "Заклад прийме за {time}",
   "columnEmpty": "Порожньо",
-  "mapCourier": "Кур’єр"
+  "mapCourier": "Кур’єр",
+  "courier": {
+    "title": "Кур’єр",
+    "eta": "Приблизно {min} хв"
+  }
 }

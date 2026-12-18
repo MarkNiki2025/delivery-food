@@ -14,6 +14,7 @@ import { travelMinutes } from '@/common/utils/delivery.js';
 import { haversineMeters } from '@/common/utils/geo.js';
 import { type OrderStatus, Prisma } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
+import { RedisService } from '@/infra/redis/redis.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import type { ListOrdersDto } from './dto/list-orders.dto.js';
 import { transition } from './order-state-machine.js';
@@ -43,6 +44,7 @@ export class OrdersService {
     private readonly fx: FxService,
     private readonly shift: CourierShiftService,
     private readonly realtime: RealtimeService,
+    private readonly redis: RedisService,
   ) {}
 
   async create(user: AuthUser, key: string, dto: CreateOrderDto): Promise<{ order: PlacedOrderView; created: boolean }> {
@@ -113,6 +115,17 @@ export class OrdersService {
         itemsCount: items.reduce((sum, item) => sum + item.quantity, 0),
       })),
       nextCursor: page.nextCursor,
+    };
+  }
+
+  async track(user: AuthUser, id: string): Promise<{ points: { lat: number; lng: number }[] }> {
+    await this.findVisible(user, id);
+    const raw = await this.redis.client.lrange(`order:${id}:track`, 0, -1);
+    return {
+      points: raw.map((entry) => {
+        const [lng, lat] = entry.split(',').map(Number);
+        return { lat, lng };
+      }),
     };
   }
 

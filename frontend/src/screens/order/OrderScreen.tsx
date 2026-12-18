@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { LoaderCircleIcon, Undo2Icon } from 'lucide-react';
+import { BikeIcon, LoaderCircleIcon, Undo2Icon } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
@@ -13,6 +13,7 @@ import { orderQuery } from '@/entities/order/order.queries';
 import type { OrderStatus } from '@/entities/order/order.types';
 import { toApiError } from '@/shared/api/api-error';
 import { useApproxMoney, useHryvnias } from '@/features/currency/hooks/useMoney';
+import { useOrderRoom } from '@/features/realtime/useOrderRoom';
 import { CancelOrderButton } from './components/CancelOrderButton';
 import { PaymentPanel } from './components/PaymentPanel';
 
@@ -33,6 +34,7 @@ export function OrderScreen() {
     refetchInterval: (current) =>
       awaitingPayment && current.state.data?.status === 'CREATED' ? PAYMENT_POLL_MS : false,
   });
+  useOrderRoom(id);
   const markPaid = useCallback(() => setAwaitingPayment(true), []);
   const approx = useApproxMoney(query.data?.displayCurrency ?? 'UAH', query.data?.fxRate);
 
@@ -80,7 +82,25 @@ export function OrderScreen() {
       )}
       <div className={payable ? 'grid items-start gap-4 lg:grid-cols-[1fr_22rem]' : 'flex flex-col'}>
         <div className="flex flex-col gap-4">
-          <OrderMap order={order} />
+          <OrderMap
+            order={order}
+            courier={
+              order.courier?.lat !== null && order.courier?.lng !== null && order.courier
+                ? { lat: order.courier.lat, lng: order.courier.lng }
+                : null
+            }
+          />
+          {order.courier && (
+            <p className="flex items-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm">
+              <BikeIcon className="size-4 shrink-0 text-primary" aria-hidden />
+              <span>
+                {t('courier.title')}: <strong>{order.courier.name}</strong>
+                {order.courier.etaMinutes !== null && (
+                  <span className="text-muted-foreground"> · {t('courier.eta', { min: order.courier.etaMinutes })}</span>
+                )}
+              </span>
+            </p>
+          )}
           <section aria-labelledby="order-items" className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
             <h2 id="order-items" className="text-lg font-bold">
               {t('items')}

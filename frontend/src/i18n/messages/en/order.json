@@ -58,5 +58,9 @@
   "noActive": "No active orders",
   "acceptWithin": "Restaurant accepts within {time}",
   "columnEmpty": "Empty",
-  "mapCourier": "Courier"
+  "mapCourier": "Courier",
+  "courier": {
+    "title": "Courier",
+    "eta": "About {min} min"
+  }
 }

@@ -59,6 +59,14 @@ export class OrdersController {
     return this.orders.listOwn(user, query);
   }
 
+  @Get(':id/track')
+  track(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ points: { lat: number; lng: number }[] }> {
+    return this.orders.track(user, id);
+  }
+
   @Get(':id')
   findOne(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<OrderView> {
     return this.orders.findVisible(user, id);
