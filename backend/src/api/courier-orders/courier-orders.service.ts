@@ -1,4 +1,6 @@
+import { TZDate } from '@date-fns/tz';
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { startOfDay, startOfWeek } from 'date-fns';
 import type { AuthUser } from '@/api/auth/auth.types.js';
 import { CourierShiftService } from '@/api/courier-shift/courier-shift.service.js';
 import { DispatchService } from '@/api/dispatch/dispatch.service.js';
@@ -11,7 +13,10 @@ import { courierEarning } from '@/common/utils/courier-earning.js';
 import { haversineMeters } from '@/common/utils/geo.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { RedisService } from '@/infra/redis/redis.service.js';
-import type { CourierMeView } from './courier-orders.types.js';
+import type { CourierEarningsView, CourierMeView } from './courier-orders.types.js';
+
+const KYIV = 'Europe/Kyiv';
+const RECENT_DELIVERIES = 20;
 
 @Injectable()
 export class CourierOrdersService {
@@ -23,6 +28,49 @@ export class CourierOrdersService {
     private readonly shift: CourierShiftService,
     private readonly realtime: RealtimeService,
   ) {}
+
+  async earnings(user: AuthUser): Promise<CourierEarningsView> {
+    const now = new TZDate(Date.now(), KYIV);
+    const todayStart = startOfDay(now);
+    const weekStart = startOfWeek(now, { weekStartsOn: 1 });
+    const deliveredSince = (from: Date | undefined, take?: number) =>
+      this.prisma.order.findMany({
+        where: { courierId: user.id, status: 'DELIVERED', ...(from && { deliveredAt: { gte: from } }) },
+        orderBy: [{ deliveredAt: 'desc' }, { id: 'desc' }],
+        take,
+        select: {
+          id: true,
+          number: true,
+          deliveredAt: true,
+          courierEarning: true,
+          payments: { where: { type: 'TIP', status: 'SUCCEEDED' }, select: { amount: true } },
+        },
+      });
+    const [profile, week, recent] = await Promise.all([
+      this.prisma.courierProfile.findUniqueOrThrow({ where: { userId: user.id }, select: { balance: true } }),
+      deliveredSince(weekStart),
+      deliveredSince(undefined, RECENT_DELIVERIES),
+    ]);
+    const tipOf = (order: { payments: { amount: number }[] }) =>
+      order.payments.reduce((sum, payment) => sum + payment.amount, 0);
+    const sum = (orders: typeof week): CourierEarningsView['today'] => ({
+      earnings: orders.reduce((total, order) => total + (order.courierEarning ?? 0), 0),
+      tips: orders.reduce((total, order) => total + tipOf(order), 0),
+      deliveries: orders.length,
+    });
+    return {
+      balance: profile.balance,
+      today: sum(week.filter((order) => order.deliveredAt && order.deliveredAt >= todayStart)),
+      week: sum(week),
+      recent: recent.map(({ id, payments, courierEarning, deliveredAt, ...order }) => ({
+        ...order,
+        orderId: id,
+        deliveredAt: (deliveredAt ?? new Date()).toISOString(),
+        earning: courierEarning ?? 0,
+        tip: tipOf({ payments }),
+      })),
+    };
+  }
 
   async me(user: AuthUser): Promise<CourierMeView> {
     const profile = await this.prisma.courierProfile.findUniqueOrThrow({ where: { userId: user.id } });
@@ -118,7 +166,15 @@ export class CourierOrdersService {
     await this.ownOrder(user, orderId);
     await this.prisma.$transaction(async (tx) => {
       await transition(tx, { orderId, from: 'PICKED_UP', to: 'DELIVERED', actor: 'COURIER', actorId: user.id });
-      await tx.order.update({ where: { id: orderId }, data: { deliveredAt: new Date() } });
+      const delivered = await tx.order.update({
+        where: { id: orderId },
+        data: { deliveredAt: new Date() },
+        select: { courierEarning: true },
+      });
+      await tx.courierProfile.update({
+        where: { userId: user.id },
+        data: { balance: { increment: delivered.courierEarning ?? 0 } },
+      });
       await tx.courierProfile.updateMany({
         where: { userId: user.id, activeOrderId: orderId },
         data: { activeOrderId: null },
