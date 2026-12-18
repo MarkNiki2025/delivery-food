@@ -1,5 +1,8 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { RealtimeService } from '@/api/realtime/realtime.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
+import { travelMinutes } from '@/common/utils/delivery.js';
+import { haversineMeters } from '@/common/utils/geo.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { RedisService } from '@/infra/redis/redis.service.js';
 import type { NearbyCourier, Point } from './courier-shift.types.js';
@@ -15,6 +18,7 @@ export class CourierShiftService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   async goOnline(courierId: string): Promise<void> {
@@ -48,7 +52,18 @@ export class CourierShiftService {
         .expire(track, TRACK_TTL_S);
     }
     await pipeline.exec();
+    if (profile.activeOrderId) await this.announce(profile.activeOrderId, point, now);
     return true;
+  }
+
+  private async announce(orderId: string, point: Point, at: number): Promise<void> {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: { status: true, lat: true, lng: true },
+    });
+    if (!order) return;
+    const etaMinutes = order.status === 'PICKED_UP' ? travelMinutes(haversineMeters(point, order)) : null;
+    this.realtime.courierLocation({ orderId, ...point, etaMinutes, at: new Date(at).toISOString() });
   }
 
   async position(courierId: string): Promise<Point | null> {

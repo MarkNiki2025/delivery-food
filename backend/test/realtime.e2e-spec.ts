@@ -116,4 +116,37 @@ describe('realtime', () => {
     await ctx.app.get(DispatchService).sweep();
     await changed;
   });
+
+  it('streams the courier position to the order room and keeps the trail', async () => {
+    const maksym = await ctx.prisma.user.findUniqueOrThrow({ where: { email: 'maksym@quickbite.test' } });
+    await ctx.prisma.deliveryOffer.updateMany({ where: { status: 'PENDING' }, data: { status: 'EXPIRED' } });
+    await ctx.prisma.order.update({ where: { id: orderId }, data: { status: 'PICKED_UP', courierId: maksym.id } });
+    await ctx.prisma.courierProfile.update({
+      where: { userId: maksym.id },
+      data: { isOnline: true, activeOrderId: orderId },
+    });
+    const redis = ctx.app.get(RedisService).client;
+    const throttles = await redis.keys('courier:*:loc-throttle');
+    if (throttles.length > 0) await redis.del(...throttles);
+    const client = await connect(tokens.get('olena'));
+    await join(client, orderId);
+    const courier = await connect(tokens.get('maksym'));
+    const position = new Promise<{ orderId: string; lat: number; lng: number; etaMinutes: number | null }>((resolve) =>
+      client.once('order:courier-location', resolve),
+    );
+
+    const ack = await courier.emitWithAck('courier:location', { lat: 50.45, lng: 30.52 });
+
+    expect(ack).toEqual({ ok: true });
+    expect(await position).toMatchObject({ orderId, lat: 50.45, lng: 30.52, etaMinutes: expect.any(Number) });
+    expect(await courier.emitWithAck('courier:location', { lat: 200, lng: 30 })).toEqual({
+      ok: false,
+      code: 'VALIDATION_FAILED',
+    });
+    const track = await request(ctx.app.getHttpServer())
+      .get(`/orders/${orderId}/track`)
+      .set('Authorization', `Bearer ${tokens.get('olena')}`)
+      .expect(200);
+    expect(track.body.points).toEqual([{ lat: 50.45, lng: 30.52 }]);
+  });
 });

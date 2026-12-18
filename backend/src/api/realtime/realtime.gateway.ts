@@ -11,12 +11,23 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { isUUID } from 'class-validator';
+import { plainToInstance } from 'class-transformer';
+import { isUUID, validateSync } from 'class-validator';
 import type { Server } from 'socket.io';
+import { UpdateLocationDto } from '@/api/courier-shift/dto/update-location.dto.js';
 import { Public } from '@/common/decorators/public.decorator.js';
+import { AppException } from '@/common/errors/app.exception.js';
 import type { Role } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
-import { type AuthedSocket, type JoinAck, ORDER_VIEWS, type OrderViews } from './realtime.types.js';
+import {
+  type AuthedSocket,
+  COURIER_LOCATIONS,
+  type CourierLocations,
+  type JoinAck,
+  type LocationAck,
+  ORDER_VIEWS,
+  type OrderViews,
+} from './realtime.types.js';
 
 type AccessPayload = { sub: string; role: Role };
 
@@ -83,5 +94,21 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
   async leaveOrder(@ConnectedSocket() socket: AuthedSocket, @MessageBody() body: { orderId?: unknown }) {
     if (typeof body?.orderId === 'string') await socket.leave(`order:${body.orderId}`);
     return { ok: true };
+  }
+
+  @SubscribeMessage('courier:location')
+  async courierLocation(@ConnectedSocket() socket: AuthedSocket, @MessageBody() body: unknown): Promise<LocationAck> {
+    if (socket.data.user.role !== 'COURIER') return { ok: false, code: 'FORBIDDEN' };
+    const point = plainToInstance(UpdateLocationDto, body ?? {});
+    if (validateSync(point).length > 0) return { ok: false, code: 'VALIDATION_FAILED' };
+    try {
+      const locations = this.moduleRef.get<CourierLocations>(COURIER_LOCATIONS, { strict: false });
+      await locations.updateLocation(socket.data.user.id, { lat: point.lat, lng: point.lng });
+      return { ok: true };
+    } catch (error) {
+      const offline = error instanceof AppException && error.code === 'COURIER_OFFLINE';
+      if (offline) return { ok: false, code: 'COURIER_OFFLINE' };
+      throw error;
+    }
   }
 }

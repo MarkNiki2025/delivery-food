@@ -9,3 +9,13 @@ export type JoinAck = { ok: true; historyId: string; order: OrderView } | { ok: 
 export const ORDER_VIEWS = 'ORDER_VIEWS';
 
 export type OrderViews = { findVisible(user: AuthUser, id: string): Promise<OrderView> };
+
+export const COURIER_LOCATIONS = 'COURIER_LOCATIONS';
+
+export type CourierLocations = {
+  updateLocation(courierId: string, point: { lat: number; lng: number }): Promise<boolean>;
+};
+
+export type CourierLocationEvent = { orderId: string; lat: number; lng: number; etaMinutes: number | null; at: string };
+
+export type LocationAck = { ok: true } | { ok: false; code: 'COURIER_OFFLINE' | 'VALIDATION_FAILED' | 'FORBIDDEN' };

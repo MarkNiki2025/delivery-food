@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
 import { RealtimeGateway } from './realtime.gateway.js';
-import { ORDER_VIEWS, type OrderViews } from './realtime.types.js';
+import { type CourierLocationEvent, ORDER_VIEWS, type OrderViews } from './realtime.types.js';
 
 const SYSTEM_VIEWER = { id: 'system', role: 'ADMIN' } as const;
 
@@ -38,6 +38,14 @@ export class RealtimeService {
       this.gateway.server.to(`courier:${courierId}`).emit('courier:changed');
     } catch (error) {
       this.logger.warn(`courier:changed for ${courierId} was not sent: ${String(error)}`);
+    }
+  }
+
+  courierLocation(event: CourierLocationEvent): void {
+    try {
+      this.gateway.server.to(`order:${event.orderId}`).emit('order:courier-location', event);
+    } catch (error) {
+      this.logger.warn(`order:courier-location for ${event.orderId} was not sent: ${String(error)}`);
     }
   }
 }
