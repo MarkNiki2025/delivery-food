@@ -8,6 +8,7 @@ import { connectSocket, getSocket } from '@/shared/socket/socket';
 
 type JoinAck = { ok: true; historyId: string; order: Order } | { ok: false; code: 'NOT_FOUND' };
 type OrderUpdatedPayload = { historyId: string; order: Order };
+type CourierLocationPayload = { orderId: string; lat: number; lng: number; etaMinutes: number | null; at: string };
 
 export function useOrderRoom(orderId: string | undefined) {
   const queryClient = useQueryClient();
@@ -33,14 +34,23 @@ export function useOrderRoom(orderId: string | undefined) {
       applyOrder(payload.historyId, payload.order);
     };
 
+    const onCourierLocation = (payload: CourierLocationPayload) => {
+      queryClient.setQueryData<Order>(orderKeys.detail(orderId), (current) => {
+        if (!current || !current.courier) return current;
+        return { ...current, courier: { ...current.courier, lat: payload.lat, lng: payload.lng, etaMinutes: payload.etaMinutes } };
+      });
+    };
+
     socket.on('connect', onConnect);
     socket.on('order:updated', onUpdated);
+    socket.on('order:courier-location', onCourierLocation);
     if (socket.connected) onConnect();
 
     return () => {
       socket.emit('order:leave', { orderId });
       socket.off('connect', onConnect);
       socket.off('order:updated', onUpdated);
+      socket.off('order:courier-location', onCourierLocation);
     };
   }, [orderId, queryClient]);
 }
