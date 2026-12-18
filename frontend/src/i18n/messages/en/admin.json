@@ -6,5 +6,126 @@
     "stats": "Statistics",
     "users": "Users"
   },
-  "navLabel": "Admin navigation"
+  "navLabel": "Admin navigation",
+  "live": {
+    "title": "Live overview",
+    "loadError": "Failed to load",
+    "retry": "Retry"
+  },
+  "ordersTable": {
+    "empty": "No active orders",
+    "columns": {
+      "number": "No.",
+      "status": "Status",
+      "restaurant": "Restaurant",
+      "client": "Client",
+      "courier": "Courier",
+      "elapsed": "Elapsed"
+    },
+    "noCourier": "—",
+    "flags": {
+      "NO_COURIER": "No courier",
+      "DELAYED": "Delayed"
+    }
+  },
+  "orders": {
+    "title": "Orders",
+    "loadError": "Failed to load",
+    "retry": "Retry",
+    "loadMore": "Load more",
+    "filters": {
+      "searchLabel": "Search",
+      "searchPlaceholder": "Order number or client email",
+      "statusLabel": "Status",
+      "fromLabel": "From",
+      "toLabel": "To"
+    }
+  },
+  "orderDetails": {
+    "backToList": "Back to orders list",
+    "notFound": "Order not found",
+    "loadError": "Failed to load",
+    "retry": "Retry",
+    "summary": {
+      "title": "Order No. {number}",
+      "createdAt": "Created",
+      "paidAt": "Paid",
+      "client": "Client",
+      "courier": "Courier",
+      "restaurant": "Restaurant",
+      "address": "Address",
+      "subtotal": "Items",
+      "deliveryFee": "Delivery",
+      "discount": "Discount",
+      "total": "Total",
+      "refundedTotal": "Refunded",
+      "noCourier": "Not assigned"
+    },
+    "history": {
+      "title": "Status history",
+      "actorAdmin": "Admin",
+      "actorClient": "Client",
+      "actorRestaurant": "Restaurant",
+      "actorCourier": "Courier",
+      "actorSystem": "System"
+    },
+    "payments": {
+      "title": "Payments"
+    },
+    "refunds": {
+      "title": "Refunds"
+    },
+    "cancel": {
+      "action": "Cancel order",
+      "title": "Cancel order No. {number}",
+      "description": "The courier will be freed, the promo code released, and the client fully refunded.",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "e.g. the restaurant can't make this order",
+      "commentLabel": "Comment (optional)",
+      "keep": "Keep order",
+      "confirm": "Cancel order",
+      "cancelling": "Cancelling...",
+      "success": "Order cancelled",
+      "notCancellable": "This order can no longer be cancelled"
+    }
+  },
+  "complaints": {
+    "title": "Complaints",
+    "loadError": "Failed to load",
+    "empty": "No complaints",
+    "loadMore": "Load more",
+    "resolveAction": "Review",
+    "resolutionLabel": "Resolution",
+    "tabs": {
+      "open": "New",
+      "done": "Resolved"
+    },
+    "statuses": {
+      "OPEN": "New",
+      "RESOLVED": "Resolved",
+      "REJECTED": "Rejected"
+    },
+    "reasons": {
+      "LATE": "Late delivery",
+      "WRONG_ITEMS": "Wrong items",
+      "COLD_FOOD": "Cold food",
+      "COURIER": "Courier",
+      "OTHER": "Other"
+    },
+    "resolveDialog": {
+      "title": "Complaint on order No. {number}",
+      "statusLabel": "Decision",
+      "statuses": {
+        "RESOLVED": "Resolved",
+        "REJECTED": "Rejected"
+      },
+      "resolutionLabel": "Reply to client",
+      "resolutionRequired": "Write a reply",
+      "refundLabel": "Refund, UAH (optional)",
+      "refundHint": "If you set an amount, the client is refunded immediately",
+      "cancel": "Cancel",
+      "confirm": "Save",
+      "saving": "Saving..."
+    }
+  }
 }

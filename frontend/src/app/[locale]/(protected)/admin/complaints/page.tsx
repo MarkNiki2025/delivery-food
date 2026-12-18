@@ -1,7 +1,7 @@
-import { PlaceholderScreen } from '@/screens/placeholder/PlaceholderScreen';
+import { AdminComplaintsScreen } from '@/screens/admin-complaints/AdminComplaintsScreen';
 
 export const instant = false;
 
 export default function Page() {
-  return <PlaceholderScreen titleKey="adminComplaints" stage={5} />;
+  return <AdminComplaintsScreen />;
 }

@@ -6,5 +6,126 @@
     "stats": "Статистика",
     "users": "Користувачі"
   },
-  "navLabel": "Навігація адмінки"
+  "navLabel": "Навігація адмінки",
+  "live": {
+    "title": "Жива карта",
+    "loadError": "Не вдалося завантажити",
+    "retry": "Повторити"
+  },
+  "ordersTable": {
+    "empty": "Активних замовлень немає",
+    "columns": {
+      "number": "№",
+      "status": "Статус",
+      "restaurant": "Заклад",
+      "client": "Клієнт",
+      "courier": "Кур'єр",
+      "elapsed": "Минуло"
+    },
+    "noCourier": "—",
+    "flags": {
+      "NO_COURIER": "Немає кур'єра",
+      "DELAYED": "Затримка"
+    }
+  },
+  "orders": {
+    "title": "Замовлення",
+    "loadError": "Не вдалося завантажити",
+    "retry": "Повторити",
+    "loadMore": "Показати ще",
+    "filters": {
+      "searchLabel": "Пошук",
+      "searchPlaceholder": "Номер замовлення або email клієнта",
+      "statusLabel": "Статус",
+      "fromLabel": "Від",
+      "toLabel": "До"
+    }
+  },
+  "orderDetails": {
+    "backToList": "До списку замовлень",
+    "notFound": "Замовлення не знайдено",
+    "loadError": "Не вдалося завантажити",
+    "retry": "Повторити",
+    "summary": {
+      "title": "Замовлення №{number}",
+      "createdAt": "Створено",
+      "paidAt": "Оплачено",
+      "client": "Клієнт",
+      "courier": "Кур'єр",
+      "restaurant": "Заклад",
+      "address": "Адреса",
+      "subtotal": "Товари",
+      "deliveryFee": "Доставка",
+      "discount": "Знижка",
+      "total": "Разом",
+      "refundedTotal": "Повернено",
+      "noCourier": "Не призначено"
+    },
+    "history": {
+      "title": "Історія статусів",
+      "actorAdmin": "Адмін",
+      "actorClient": "Клієнт",
+      "actorRestaurant": "Заклад",
+      "actorCourier": "Кур'єр",
+      "actorSystem": "Система"
+    },
+    "payments": {
+      "title": "Платежі"
+    },
+    "refunds": {
+      "title": "Повернення"
+    },
+    "cancel": {
+      "action": "Скасувати замовлення",
+      "title": "Скасування замовлення №{number}",
+      "description": "Кур'єра буде звільнено, промокод повернеться, клієнту повернуть повну суму.",
+      "reasonLabel": "Причина",
+      "reasonPlaceholder": "Наприклад: заклад не готує замовлення",
+      "commentLabel": "Коментар (необов'язково)",
+      "keep": "Не скасовувати",
+      "confirm": "Скасувати",
+      "cancelling": "Скасування...",
+      "success": "Замовлення скасовано",
+      "notCancellable": "Це замовлення вже не можна скасувати"
+    }
+  },
+  "complaints": {
+    "title": "Скарги",
+    "loadError": "Не вдалося завантажити",
+    "empty": "Скарг немає",
+    "loadMore": "Показати ще",
+    "resolveAction": "Розглянути",
+    "resolutionLabel": "Відповідь",
+    "tabs": {
+      "open": "Нові",
+      "done": "Вирішені"
+    },
+    "statuses": {
+      "OPEN": "Нова",
+      "RESOLVED": "Вирішено",
+      "REJECTED": "Відхилено"
+    },
+    "reasons": {
+      "LATE": "Запізнення",
+      "WRONG_ITEMS": "Не ті страви",
+      "COLD_FOOD": "Холодна їжа",
+      "COURIER": "Кур'єр",
+      "OTHER": "Інше"
+    },
+    "resolveDialog": {
+      "title": "Скарга на замовлення №{number}",
+      "statusLabel": "Рішення",
+      "statuses": {
+        "RESOLVED": "Вирішено",
+        "REJECTED": "Відхилено"
+      },
+      "resolutionLabel": "Відповідь клієнту",
+      "resolutionRequired": "Напишіть відповідь",
+      "refundLabel": "Повернення, грн (необов'язково)",
+      "refundHint": "Якщо вказати суму — клієнту одразу оформиться повернення",
+      "cancel": "Скасувати",
+      "confirm": "Зберегти",
+      "saving": "Збереження..."
+    }
+  }
 }

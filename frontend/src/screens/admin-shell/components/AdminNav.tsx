@@ -1,6 +1,9 @@
 'use client';
 
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { Badge } from '@/components/ui/badge';
+import { adminComplaintsListQuery } from '@/entities/admin-complaint/admin-complaint.queries';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/shared/lib/utils';
 
@@ -16,6 +19,10 @@ export function AdminNav() {
   const t = useTranslations('admin.nav');
   const tAdmin = useTranslations('admin');
   const pathname = usePathname();
+  const openComplaints = useInfiniteQuery(adminComplaintsListQuery('OPEN'));
+  const firstPage = openComplaints.data?.pages[0];
+  const openCount =
+    firstPage && firstPage.items.length > 0 ? `${firstPage.items.length}${firstPage.nextCursor ? '+' : ''}` : null;
 
   return (
     <nav aria-label={tAdmin('navLabel')} className="border-b bg-card">
@@ -35,6 +42,11 @@ export function AdminNav() {
               )}
             >
               {t(tab.key)}
+              {tab.key === 'complaints' && openCount && (
+                <Badge variant="destructive" className="ml-1.5">
+                  {openCount}
+                </Badge>
+              )}
             </Link>
           );
         })}
