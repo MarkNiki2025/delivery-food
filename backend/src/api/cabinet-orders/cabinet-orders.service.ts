@@ -5,6 +5,7 @@ import type { OrderView } from '@/api/orders/orders.types.js';
 import { DispatchService } from '@/api/dispatch/dispatch.service.js';
 import { OrdersService } from '@/api/orders/orders.service.js';
 import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
+import { RealtimeService } from '@/api/realtime/realtime.service.js';
 import { RefundsService } from '@/api/refunds/refunds.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import { afterCursor, type CursorPage, toCursorPage } from '@/common/pagination/cursor.js';
@@ -20,6 +21,7 @@ export class CabinetOrdersService {
     private readonly refunds: RefundsService,
     private readonly promoCodes: PromoCodesService,
     private readonly dispatch: DispatchService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   async list(user: AuthUser, query: ListCabinetOrdersDto): Promise<CursorPage<OrderView>> {
@@ -47,6 +49,7 @@ export class CabinetOrdersService {
       await transition(tx, { orderId: id, from: 'ACCEPTED', to: 'PREPARING', actor: 'SYSTEM' });
       await tx.order.update({ where: { id }, data: { dispatchStartedAt: new Date() } });
     });
+    await this.realtime.orderChanged(id);
     await this.dispatch.trigger();
     return this.orders.findVisible(user, id);
   }
@@ -66,6 +69,7 @@ export class CabinetOrdersService {
       await this.promoCodes.release(tx, id);
       return this.refunds.prepareFull(tx, id, 'restaurant_rejected');
     });
+    await this.realtime.orderChanged(id);
     if (refund) await this.refunds.send(refund);
     return this.orders.findVisible(user, id);
   }
@@ -75,6 +79,7 @@ export class CabinetOrdersService {
     await this.prisma.$transaction((tx) =>
       transition(tx, { orderId: id, from: 'PREPARING', to: 'READY', actor: 'RESTAURANT', actorId: user.id }),
     );
+    await this.realtime.orderChanged(id);
     return this.orders.findVisible(user, id);
   }
 

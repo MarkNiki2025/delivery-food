@@ -6,6 +6,7 @@ import { PaymentsService } from '@/api/payments/payments.service.js';
 import { PricingService } from '@/api/pricing/pricing.service.js';
 import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
 import type { PromoError } from '@/api/promo-codes/promo-rules.js';
+import { RealtimeService } from '@/api/realtime/realtime.service.js';
 import { RefundsService } from '@/api/refunds/refunds.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import { afterCursor, type CursorPage, toCursorPage } from '@/common/pagination/cursor.js';
@@ -41,6 +42,7 @@ export class OrdersService {
     private readonly refunds: RefundsService,
     private readonly fx: FxService,
     private readonly shift: CourierShiftService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   async create(user: AuthUser, key: string, dto: CreateOrderDto): Promise<{ order: PlacedOrderView; created: boolean }> {
@@ -76,6 +78,7 @@ export class OrdersService {
       await this.promoCodes.release(tx, id);
       return this.refunds.prepareFull(tx, id, change.reason);
     });
+    await this.realtime.orderChanged(id);
     if (refund) await this.refunds.send(refund);
     return this.findVisible(user, id);
   }

@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import type { AuthUser } from '@/api/auth/auth.types.js';
 import { type Actor, transition } from '@/api/orders/order-state-machine.js';
 import { PromoCodesService } from '@/api/promo-codes/promo-codes.service.js';
+import { RealtimeService } from '@/api/realtime/realtime.service.js';
 import { type PreparedRefund, RefundsService } from '@/api/refunds/refunds.service.js';
 import { AppException } from '@/common/errors/app.exception.js';
 import { type OrderStatus, Prisma } from '@/generated/prisma/client.js';
@@ -32,6 +33,7 @@ export class PaymentsService {
     private readonly stripe: StripeService,
     private readonly promoCodes: PromoCodesService,
     private readonly refunds: RefundsService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   async paymentFor(order: PayableOrder): Promise<PaymentView | null> {
@@ -162,7 +164,16 @@ export class PaymentsService {
       if (event.type === 'refund.updated') await this.refunds.applyStripeUpdate(tx, event.data.object);
       return null;
     });
+    if (event.type === 'payment_intent.succeeded') await this.announcePayment(event.data.object.id);
     if (lateRefund) await this.refunds.send(lateRefund);
+  }
+
+  private async announcePayment(intentId: string): Promise<void> {
+    const payment = await this.prisma.payment.findUnique({
+      where: { stripePaymentIntentId: intentId },
+      select: { orderId: true, type: true },
+    });
+    if (payment?.type === 'ORDER') await this.realtime.orderChanged(payment.orderId);
   }
 
   async reconcilePending(): Promise<void> {
@@ -210,6 +221,7 @@ export class PaymentsService {
           await this.promoCodes.release(tx, order.id);
           return this.refunds.prepareFull(tx, order.id, 'accept_timeout');
         });
+        await this.realtime.orderChanged(order.id);
         if (refund) await this.refunds.send(refund);
       });
     }
@@ -219,6 +231,7 @@ export class PaymentsService {
     const intent = await this.stripe.client.paymentIntents.retrieve(intentId);
     if (intent.status !== 'succeeded') return intent;
     const lateRefund = await this.prisma.$transaction((tx) => this.markOrderPaid(tx, intent));
+    await this.announcePayment(intent.id);
     if (lateRefund) await this.refunds.send(lateRefund);
     return intent;
   }
@@ -238,6 +251,7 @@ export class PaymentsService {
       await tx.payment.updateMany({ where: { orderId, type: 'ORDER' }, data: { status: 'CANCELED' } });
       await this.promoCodes.release(tx, orderId);
     });
+    await this.realtime.orderChanged(orderId);
     return 'cancelled';
   }
 

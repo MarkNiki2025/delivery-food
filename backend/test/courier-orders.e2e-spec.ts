@@ -49,6 +49,7 @@ describe('courier orders', () => {
       .expect(201);
     orderId = res.body.id;
     await ctx.prisma.order.update({ where: { id: orderId }, data: { status: 'PREPARING', courierEarning: 4200 } });
+    await ctx.prisma.courierProfile.updateMany({ data: { isOnline: true } });
   });
 
   afterAll(async () => {

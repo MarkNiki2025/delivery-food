@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { SkipThrottle } from '@nestjs/throttler';
 import {
@@ -12,11 +13,10 @@ import {
 } from '@nestjs/websockets';
 import { isUUID } from 'class-validator';
 import type { Server } from 'socket.io';
-import { OrdersService } from '@/api/orders/orders.service.js';
 import { Public } from '@/common/decorators/public.decorator.js';
 import type { Role } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/infra/prisma/prisma.service.js';
-import type { AuthedSocket, JoinAck } from './realtime.types.js';
+import { type AuthedSocket, type JoinAck, ORDER_VIEWS, type OrderViews } from './realtime.types.js';
 
 type AccessPayload = { sub: string; role: Role };
 
@@ -38,7 +38,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
   constructor(
     private readonly jwt: JwtService,
     private readonly prisma: PrismaService,
-    private readonly orders: OrdersService,
+    private readonly moduleRef: ModuleRef,
   ) {}
 
   afterInit(server: Server): void {
@@ -69,7 +69,8 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
     const orderId = body?.orderId;
     if (typeof orderId !== 'string' || !isUUID(orderId)) return { ok: false, code: 'NOT_FOUND' };
     try {
-      const order = await this.orders.findVisible(socket.data.user, orderId);
+      const orders = this.moduleRef.get<OrderViews>(ORDER_VIEWS, { strict: false });
+      const order = await orders.findVisible(socket.data.user, orderId);
       await socket.join(`order:${orderId}`);
       return { ok: true, historyId: order.historyId, order };
     } catch (error) {
