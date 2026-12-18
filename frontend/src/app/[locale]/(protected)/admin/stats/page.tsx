@@ -1,7 +1,7 @@
-import { PlaceholderScreen } from '@/screens/placeholder/PlaceholderScreen';
+import { AdminStatsScreen } from '@/screens/admin-stats/AdminStatsScreen';
 
 export const instant = false;
 
 export default function Page() {
-  return <PlaceholderScreen titleKey="adminStats" stage={5} />;
+  return <AdminStatsScreen />;
 }

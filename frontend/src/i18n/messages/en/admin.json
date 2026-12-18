@@ -127,5 +127,25 @@
       "confirm": "Save",
       "saving": "Saving..."
     }
+  },
+  "stats": {
+    "title": "Statistics",
+    "loadError": "Failed to load",
+    "retry": "Retry",
+    "periodLabel": "Period",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "revenueTitle": "Daily revenue",
+    "restaurantsTitle": "Top restaurants by revenue",
+    "hoursTitle": "Orders by hour",
+    "empty": "No data",
+    "hourLabel": "{hour}:00",
+    "ordersCount": "{count, plural, one {# order} other {# orders}}",
+    "tiles": {
+      "revenue": "Revenue",
+      "orders": "Orders",
+      "avgCheck": "Average check",
+      "refunded": "Refunded",
+      "cancelRate": "Cancel rate"
+    }
   }
 }

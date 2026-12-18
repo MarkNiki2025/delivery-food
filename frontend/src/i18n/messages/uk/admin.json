@@ -127,5 +127,25 @@
       "confirm": "Зберегти",
       "saving": "Збереження..."
     }
+  },
+  "stats": {
+    "title": "Статистика",
+    "loadError": "Не вдалося завантажити",
+    "retry": "Повторити",
+    "periodLabel": "Період",
+    "days": "{count, plural, one {# день} few {# дні} other {# днів}}",
+    "revenueTitle": "Виторг по днях",
+    "restaurantsTitle": "Топ закладів за виторгом",
+    "hoursTitle": "Замовлення за годинами",
+    "empty": "Даних немає",
+    "hourLabel": "{hour}:00",
+    "ordersCount": "{count, plural, one {# замовлення} few {# замовлення} other {# замовлень}}",
+    "tiles": {
+      "revenue": "Виторг",
+      "orders": "Замовлення",
+      "avgCheck": "Середній чек",
+      "refunded": "Повернено",
+      "cancelRate": "% скасувань"
+    }
   }
 }
