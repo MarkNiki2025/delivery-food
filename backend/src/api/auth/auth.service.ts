@@ -104,7 +104,7 @@ export class AuthService {
     return {
       httpOnly: true,
       sameSite: 'lax',
-      secure: this.config.get('NODE_ENV') === 'production',
+      secure: this.config.get<boolean>('COOKIE_SECURE') === true,
       path: '/auth',
     };
   }

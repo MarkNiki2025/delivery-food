@@ -68,6 +68,13 @@ class EnvironmentVariables {
   PAYMENT_JOBS_ENABLED: boolean = true;
 
   @Transform(({ obj }: { obj: Record<string, unknown> }) => {
+    const raw = obj.COOKIE_SECURE;
+    return raw === true || raw === 'true';
+  })
+  @IsBoolean()
+  COOKIE_SECURE: boolean = false;
+
+  @Transform(({ obj }: { obj: Record<string, unknown> }) => {
     const raw = obj.DISPATCH_JOBS_ENABLED;
     return raw === undefined || raw === true || raw === 'true';
   })
