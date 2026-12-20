@@ -53,6 +53,7 @@ services:
       target: prod # перемикаємо на швидкий standalone сервер Next.js
       args:
         NEXT_PUBLIC_API_URL: http://13.60.88.201:4000 # обов'язково передаємо в ARG під час білду!
+        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:?add NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY to docker/.env}
     restart: always
     env_file:
       - ../frontend/.env
