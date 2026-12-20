@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { createOrder } from '@/entities/order/order.api';
 import type { CreateOrderRequest } from '@/entities/order/order.types';
 import { useCartStore } from '@/features/cart/model/cart.store';
+import { uuidV4 } from '@/shared/lib/uuid';
 import { useRouter } from '@/i18n/navigation';
 
 export function useCreateOrder() {
@@ -15,7 +16,7 @@ export function useCreateOrder() {
   const keyFor = (body: CreateOrderRequest) => {
     const serialized = JSON.stringify(body);
     if (attempt.current?.body !== serialized) {
-      attempt.current = { body: serialized, key: crypto.randomUUID() };
+      attempt.current = { body: serialized, key: uuidV4() };
     }
     return attempt.current.key;
   };
