@@ -14,6 +14,7 @@ CMD ["sh", "-c", "npx prisma generate && npx prisma migrate deploy && npm run st
 
 FROM deps AS build
 COPY --chown=node:node . .
+ENV NODE_OPTIONS="--max-old-space-size=2048"
 RUN npx prisma generate && npm run build
 
 FROM base AS prod
