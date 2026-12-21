@@ -24,7 +24,8 @@ export function Header() {
           className="flex items-center gap-2 rounded-md text-xl font-bold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <ScooterIcon className="size-6" aria-hidden />
-          {t('appName')}
+          <span className="sm:hidden">QBite</span>
+          <span className="hidden sm:inline">QuickBite</span>
         </Link>
         <DeliveryAddressLabel />
         <div className="ml-auto flex items-center gap-2">
